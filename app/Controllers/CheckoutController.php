@@ -150,6 +150,7 @@ class CheckoutController extends Controller
 
             $this->cart->clearSession($this->sessionId, $this->userId);
             $db->commit();
+            \core\Buffer::clearCache();
         } catch (\Throwable $e) {
             $db->rollBack();
             $_SESSION['error'] = 'Виникла помилка при оформленні замовлення. Спробуйте пізніше.';
