@@ -48,6 +48,7 @@ class CheckoutController extends Controller
             'title' => 'Оформлення замовлення',
             'items' => $items,
             'total' => $total,
+            'old' => $this->getOld(),
         ]);
     }
 
@@ -65,15 +66,22 @@ class CheckoutController extends Controller
             ? $this->request->post('delivery_type')
             : 'courier';
 
+        $oldInput = [
+            'name' => $name,
+            'phone' => $phone,
+            'address' => $address,
+            'delivery_type' => $deliveryType,
+        ];
+
         if ($name === '' || $phone === '') {
             $_SESSION['error'] = 'Заповніть усі поля.';
-            $this->redirect(BASE_URL . '/checkout');
+            $this->back([], $oldInput);
             return;
         }
 
         if ($deliveryType === 'courier' && $address === '') {
             $_SESSION['error'] = 'Вкажіть адресу доставки.';
-            $this->redirect(BASE_URL . '/checkout');
+            $this->back([], $oldInput);
             return;
         }
 
