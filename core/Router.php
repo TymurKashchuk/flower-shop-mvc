@@ -68,8 +68,7 @@ class Router
 
     private function getUri(): string
     {
-        $uri = $_GET['url'] ?? '';
-        return trim($uri, '/');
+        return $this->request->uri;
     }
 
     private function handle404(): void
