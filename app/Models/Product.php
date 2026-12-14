@@ -90,6 +90,72 @@ class Product extends Model
         return $stmt->fetchAll();
     }
 
+    public function filterPaginated(
+        ?int $categoryId = null,
+        ?float $priceMin = null,
+        ?float $priceMax = null,
+        int $page = 1,
+        int $perPage = 9
+    ): array {
+        $offset = ($page - 1) * $perPage;
+        $sql = "SELECT p.*, c.name AS category_name, c.slug AS category_slug
+                FROM {$this->table} p
+                LEFT JOIN categories c ON p.category_id = c.id
+                WHERE p.is_active = 1";
+        $params = [];
+
+        if ($categoryId !== null) {
+            $sql .= " AND p.category_id = ?";
+            $params[] = $categoryId;
+        }
+
+        if ($priceMin !== null) {
+            $sql .= " AND p.price >= ?";
+            $params[] = $priceMin;
+        }
+
+        if ($priceMax !== null) {
+            $sql .= " AND p.price <= ?";
+            $params[] = $priceMax;
+        }
+
+        $sql .= " ORDER BY p.created_at DESC LIMIT ? OFFSET ?";
+        $params[] = $perPage;
+        $params[] = $offset;
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    public function countFiltered(
+        ?int $categoryId = null,
+        ?float $priceMin = null,
+        ?float $priceMax = null
+    ): int {
+        $sql = "SELECT COUNT(*) FROM {$this->table} p WHERE p.is_active = 1";
+        $params = [];
+
+        if ($categoryId !== null) {
+            $sql .= " AND p.category_id = ?";
+            $params[] = $categoryId;
+        }
+
+        if ($priceMin !== null) {
+            $sql .= " AND p.price >= ?";
+            $params[] = $priceMin;
+        }
+
+        if ($priceMax !== null) {
+            $sql .= " AND p.price <= ?";
+            $params[] = $priceMax;
+        }
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return (int)$stmt->fetchColumn();
+    }
+
     public function create(array $data): bool
     {
         $stmt = $this->db->prepare("
