@@ -30,12 +30,23 @@ class ProductRepository
 
     public function getPaginatedProducts(int $page = 1, int $perPage = 9): array
     {
-        $total = $this->product->countActive();
+        return $this->getPaginatedFilteredProducts(null, null, null, $page, $perPage);
+    }
+
+    public function getPaginatedFilteredProducts(
+        ?int $categoryId = null,
+        ?float $priceMin = null,
+        ?float $priceMax = null,
+        int $page = 1,
+        int $perPage = 9
+    ): array {
+        $total = $this->product->countFiltered($categoryId, $priceMin, $priceMax);
         $perPage = $perPage > 0 ? $perPage : 9;
         $totalPages = $total > 0 ? (int)ceil($total / $perPage) : 1;
+        $page = min(max(1, $page), $totalPages);
 
         return [
-            'products' => $this->product->getPaginated($page, $perPage),
+            'products' => $this->product->filterPaginated($categoryId, $priceMin, $priceMax, $page, $perPage),
             'total' => $total,
             'current_page' => $page,
             'per_page' => $perPage,
