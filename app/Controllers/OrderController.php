@@ -30,11 +30,12 @@ class OrderController extends Controller
         ], 'admin');
     }
 
-    public function adminShow(int $id): void
+    public function adminShow(string $id): void
     {
         Middleware::admin();
+        $orderId = (int)$id;
 
-        $order = $this->order->findForAdmin($id);
+        $order = $this->order->findForAdmin($orderId);
 
         if (!$order) {
             $this->redirect(BASE_URL . '/admin/orders');
@@ -42,31 +43,33 @@ class OrderController extends Controller
         }
 
         $this->view('orders.admin_show', [
-            'title' => 'Замовлення #' . $id,
+            'title' => 'Замовлення #' . $orderId,
             'order' => $order,
-            'items' => $this->orderItem->getByOrder($id),
+            'items' => $this->orderItem->getByOrder($orderId),
         ], 'admin');
     }
 
-    public function updateStatus(int $id): void
+    public function updateStatus(string $id): void
     {
         Middleware::admin();
+        $orderId = (int)$id;
 
         $status = (string)$this->request->post('status', '');
         $allowed = ['new', 'processing', 'done', 'cancelled'];
 
         if (in_array($status, $allowed, true)) {
-            $this->order->updateStatus($id, $status);
+            $this->order->updateStatus($orderId, $status);
         }
 
-        $this->redirect(BASE_URL . '/admin/orders/' . $id);
+        $this->redirect(BASE_URL . '/admin/orders/' . $orderId);
     }
 
-    public function delete(int $id): void
+    public function delete(string $id): void
     {
         Middleware::admin();
+        $orderId = (int)$id;
 
-        $order = $this->order->findForAdmin($id);
+        $order = $this->order->findForAdmin($orderId);
 
         if (!$order) {
             $_SESSION['error'] = 'Замовлення не знайдено.';
@@ -74,7 +77,7 @@ class OrderController extends Controller
             return;
         }
 
-        $this->order->deleteWithItems($id);
+        $this->order->deleteWithItems($orderId);
 
         $_SESSION['success'] = 'Замовлення видалено!';
         $this->redirect(BASE_URL . '/admin/orders');
