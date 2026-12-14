@@ -143,10 +143,17 @@ function initCart() {
                 const priceEl = document.querySelector(`#cart-item-${itemId} .cart-item__price-unit`);
 
                 if (input && priceEl) {
+                    if (typeof data.quantity === 'number') {
+                        input.value = data.quantity;
+                    }
                     const price = parseFloat(priceEl.textContent.replace(/[^\d.]/g, ''));
                     const qty = parseInt(input.value);
                     const subtotal = (price * qty).toFixed(2);
                     updateUI(itemId, subtotal, data.total, data.count);
+                }
+
+                if (data.warning) {
+                    showToast(data.warning);
                 }
 
                 if (quantity === 0) removeItemFromDOM(itemId);
