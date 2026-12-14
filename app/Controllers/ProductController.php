@@ -53,7 +53,7 @@ class ProductController extends Controller
             return;
         }
 
-        $data['slug'] = $this->makeSlug($data['name']);
+        $data['slug'] = $this->makeUniqueSlug($data['name']);
         $this->product->create($data);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Товар додано.';
@@ -90,7 +90,10 @@ class ProductController extends Controller
             return;
         }
 
-        $data['slug'] = $this->makeSlug($data['name']);
+        $existing = $this->product->find((int)$id);
+        $data['slug'] = !empty($existing['slug'])
+            ? $existing['slug']
+            : $this->makeUniqueSlug($data['name'], (int)$id);
         $this->product->update((int)$id, $data);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Товар оновлено.';
@@ -126,6 +129,20 @@ class ProductController extends Controller
         if ($data['price'] <= 0) $errors['price'] = 'Ціна має бути більше 0';
         if (empty($data['category_id'])) $errors['category_id'] = 'Оберіть категорію';
         return $errors;
+    }
+
+    private function makeUniqueSlug(string $name, int $excludeId = 0): string
+    {
+        $base = $this->makeSlug($name);
+        $slug = $base;
+        $suffix = 2;
+
+        while ($this->product->slugExists($slug, $excludeId)) {
+            $slug = $base . '-' . $suffix;
+            $suffix++;
+        }
+
+        return $slug;
     }
 
     private function makeSlug(string $name): string
