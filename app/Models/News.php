@@ -126,6 +126,13 @@ class News extends Model
         return (int)$stmt->fetchColumn();
     }
 
+    public function slugExists(string $slug, int $excludeId = 0): bool
+    {
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM {$this->table} WHERE slug = ? AND id != ?");
+        $stmt->execute([$slug, $excludeId]);
+        return (int)$stmt->fetchColumn() > 0;
+    }
+
     public function getAvailableMonths(): array
     {
         return $this->db->query("
