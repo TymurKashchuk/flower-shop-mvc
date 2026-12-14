@@ -22,8 +22,10 @@ class CatalogController extends Controller
     public function index(): void
     {
         $categorySlug = $this->request->get('category');
-        $priceMin = $this->request->get('price_min') ? (float)$this->request->get('price_min') : null;
-        $priceMax = $this->request->get('price_max') ? (float)$this->request->get('price_max') : null;
+        $rawPriceMin = $this->request->get('price_min');
+        $rawPriceMax = $this->request->get('price_max');
+        $priceMin = ($rawPriceMin !== null && $rawPriceMin !== '') ? (float)$rawPriceMin : null;
+        $priceMax = ($rawPriceMax !== null && $rawPriceMax !== '') ? (float)$rawPriceMax : null;
         $page = max(1, (int)$this->request->get('page', 1));
 
         $categoryId = null;
@@ -32,14 +34,9 @@ class CatalogController extends Controller
             $categoryId = $category['id'] ?? null;
         }
 
-        if ($categoryId || $priceMin || $priceMax) {
-            $products = $this->repo->getCatalogProducts($categoryId, $priceMin, $priceMax);
-            $pagination = null;
-        } else {
-            $paginated = $this->repo->getPaginatedProducts($page);
-            $products = $paginated['products'];
-            $pagination = $paginated;
-        }
+        $paginated = $this->repo->getPaginatedFilteredProducts($categoryId, $priceMin, $priceMax, $page);
+        $products = $paginated['products'];
+        $pagination = $paginated;
 
         $categories = $this->repo->getAllCategories();
 

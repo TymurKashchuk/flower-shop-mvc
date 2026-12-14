@@ -48,7 +48,7 @@
                 >
             </label>
             <button type="submit" class="btn btn-primary">Застосувати</button>
-            <?php if ($priceMin || $priceMax): ?>
+            <?php if ($priceMin !== null || $priceMax !== null): ?>
                 <a href="<?= BASE_URL ?>/catalog<?= $categorySlug ? '?category=' . htmlspecialchars($categorySlug) : '' ?>"
                    class="btn btn-ghost">Скинути</a>
             <?php endif; ?>
@@ -103,23 +103,38 @@
 
     <!-- Пагінація -->
     <?php if (!empty($pagination) && $pagination['total_pages'] > 1): ?>
+        <?php
+        $buildPageUrl = function (int $targetPage) use ($categorySlug, $priceMin, $priceMax): string {
+            $query = ['page' => $targetPage];
+            if (!empty($categorySlug)) {
+                $query['category'] = $categorySlug;
+            }
+            if ($priceMin !== null) {
+                $query['price_min'] = $priceMin;
+            }
+            if ($priceMax !== null) {
+                $query['price_max'] = $priceMax;
+            }
+            return BASE_URL . '/catalog?' . http_build_query($query);
+        };
+        ?>
         <nav class="pagination" aria-label="Навігація по сторінках">
             <?php if ($pagination['current_page'] > 1): ?>
-                <a href="<?= BASE_URL ?>/catalog?page=<?= $pagination['current_page'] - 1 ?>"
+                <a href="<?= htmlspecialchars($buildPageUrl($pagination['current_page'] - 1)) ?>"
                    class="pagination__btn" aria-label="Попередня сторінка">
                     ←
                 </a>
             <?php endif; ?>
 
             <?php for ($i = 1; $i <= $pagination['total_pages']; $i++): ?>
-                <a href="<?= BASE_URL ?>/catalog?page=<?= $i ?>"
+                <a href="<?= htmlspecialchars($buildPageUrl($i)) ?>"
                    class="pagination__btn <?= $i === $pagination['current_page'] ? 'pagination__btn--active' : '' ?>">
                     <?= $i ?>
                 </a>
             <?php endfor; ?>
 
             <?php if ($pagination['current_page'] < $pagination['total_pages']): ?>
-                <a href="<?= BASE_URL ?>/catalog?page=<?= $pagination['current_page'] + 1 ?>"
+                <a href="<?= htmlspecialchars($buildPageUrl($pagination['current_page'] + 1)) ?>"
                    class="pagination__btn" aria-label="Наступна сторінка">
                     →
                 </a>
