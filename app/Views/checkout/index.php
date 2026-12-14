@@ -1,15 +1,12 @@
 <?php
 /** @var array $items */
 /** @var float $total */
+/** @var array $old */
+$old = $old ?? [];
 ?>
 
 <div class="checkout-page">
     <h1 class="cart-page__title">Оформлення замовлення</h1>
-
-    <?php if (!empty($_SESSION['error'])): ?>
-        <div class="alert alert-error"><?= htmlspecialchars($_SESSION['error']) ?></div>
-        <?php unset($_SESSION['error']); ?>
-    <?php endif; ?>
 
     <div class="checkout-layout">
 
@@ -20,7 +17,7 @@
                 <label class="form-label" for="name">Імʼя та прізвище</label>
                 <input class="form-input" type="text" id="name" name="name" required
                        placeholder="Іван Іваненко"
-                       value="<?= htmlspecialchars($_POST['name'] ?? '') ?>">
+                       value="<?= htmlspecialchars($old['name'] ?? '') ?>">
             </div>
 
             <div class="form-group">
@@ -30,13 +27,13 @@
                        maxlength="10"
                        pattern="[0-9]*"
                        inputmode="numeric"
-                       value="<?= htmlspecialchars($_POST['phone'] ?? '') ?>">
+                       value="<?= htmlspecialchars($old['phone'] ?? '') ?>">
             </div>
 
             <div class="form-group" id="address-group">
                 <label class="form-label" for="address">Адреса доставки</label>
                 <textarea class="form-input" id="address" name="address" rows="3" required
-                          placeholder="м. Київ, вул. Хрещатик, 1" style="resize: none"><?= htmlspecialchars($_POST['address'] ?? '') ?></textarea>
+                          placeholder="м. Київ, вул. Хрещатик, 1" style="resize: none"><?= htmlspecialchars($old['address'] ?? '') ?></textarea>
             </div>
 
             <div class="form-group">
@@ -44,13 +41,13 @@
                 <div class="checkout-delivery">
                     <label class="checkout-delivery__option">
                         <input type="radio" name="delivery_type" value="courier"
-                                <?= (($_POST['delivery_type'] ?? 'courier') === 'courier') ? 'checked' : '' ?>>
+                                <?= (($old['delivery_type'] ?? 'courier') === 'courier') ? 'checked' : '' ?>>
                         <span>Кур'єр</span>
                     </label>
 
                     <label class="checkout-delivery__option">
                         <input type="radio" name="delivery_type" value="pickup"
-                                <?= (($_POST['delivery_type'] ?? '') === 'pickup') ? 'checked' : '' ?>>
+                                <?= (($old['delivery_type'] ?? '') === 'pickup') ? 'checked' : '' ?>>
                         <span>Самовивіз</span>
                     </label>
                 </div>
