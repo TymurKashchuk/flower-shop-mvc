@@ -176,6 +176,13 @@ class Product extends Model
         return $stmt->fetchAll();
     }
 
+    public function slugExists(string $slug, int $excludeId = 0): bool
+    {
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM {$this->table} WHERE slug = ? AND id != ?");
+        $stmt->execute([$slug, $excludeId]);
+        return (int)$stmt->fetchColumn() > 0;
+    }
+
     public function decrementStock(int $id, int $quantity): bool
     {
         $stmt = $this->db->prepare("
