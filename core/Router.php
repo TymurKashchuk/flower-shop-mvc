@@ -61,7 +61,8 @@ class Router
 
     private function buildPattern(string $path): string
     {
-        $pattern = preg_replace('/\{[a-zA-Z]+\}/', '([^/]+)', $path);
+        $pattern = str_replace('{id}', '([0-9]+)', $path);
+        $pattern = preg_replace('/\{[a-zA-Z]+\}/', '([^/]+)', $pattern);
         return '#^' . trim($pattern, '/') . '$#u';
     }
 
