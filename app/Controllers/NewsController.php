@@ -21,7 +21,8 @@ class NewsController extends Controller
     public function index(): void
     {
         $page = max(1, (int)$this->request->get('page', 1));
-        $month = $this->request->get('month') ?: null;
+        $rawMonth = (string)$this->request->get('month', '');
+        $month = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $rawMonth) ? $rawMonth : null;
         $perPage = 6;
 
         $total = $this->news->countFiltered($month);

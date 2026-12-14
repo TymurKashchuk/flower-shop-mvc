@@ -86,15 +86,34 @@ class News extends Model
         ]);
     }
 
+    private function buildMonthRange(?string $month): ?array
+    {
+        if ($month === null || !preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)) {
+            return null;
+        }
+
+        $start = \DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $month . '-01 00:00:00');
+        if (!$start) {
+            return null;
+        }
+
+        return [
+            $start->format('Y-m-d H:i:s'),
+            $start->modify('+1 month')->format('Y-m-d H:i:s'),
+        ];
+    }
+
     public function getFiltered(int $page, int $perPage, ?string $month = null): array
     {
         $offset = ($page - 1) * $perPage;
         $where = 'WHERE is_active = 1';
         $params = [];
 
-        if ($month) {
-            $where .= ' AND DATE_FORMAT(published_at, "%Y-%m") = ?';
-            $params[] = $month;
+        $range = $this->buildMonthRange($month);
+        if ($range !== null) {
+            $where .= ' AND published_at >= ? AND published_at < ?';
+            $params[] = $range[0];
+            $params[] = $range[1];
         }
 
         $stmt = $this->db->prepare("
@@ -114,9 +133,11 @@ class News extends Model
         $where = 'WHERE is_active = 1';
         $params = [];
 
-        if ($month) {
-            $where .= ' AND DATE_FORMAT(published_at, "%Y-%m") = ?';
-            $params[] = $month;
+        $range = $this->buildMonthRange($month);
+        if ($range !== null) {
+            $where .= ' AND published_at >= ? AND published_at < ?';
+            $params[] = $range[0];
+            $params[] = $range[1];
         }
 
         $stmt = $this->db->prepare("
