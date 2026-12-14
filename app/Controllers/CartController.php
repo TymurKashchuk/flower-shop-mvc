@@ -109,6 +109,8 @@ class CartController extends Controller
         $itemId = (int)$this->request->post('item_id');
         $quantity = (int)$this->request->post('quantity');
 
+        $warning = null;
+
         if ($quantity < 1) {
             $this->cart->removeItem($itemId, $this->sessionId, $this->userId);
         } else {
@@ -120,7 +122,10 @@ class CartController extends Controller
                 $limitedQty   = min($quantity, $product['stock'] ?? $quantity);
 
                 if ($limitedQty < $quantity) {
-                    $_SESSION['error'] = 'Доступно лише ' . $product['stock'] . ' шт.';
+                    $warning = 'Доступно лише ' . $product['stock'] . ' шт.';
+                    if (!$this->request->isAjax()) {
+                        $_SESSION['error'] = $warning;
+                    }
                 }
 
                 $quantity = $limitedQty;
@@ -133,8 +138,10 @@ class CartController extends Controller
             $items = $this->cart->getBySession($this->sessionId, $this->userId);
             Response::json([
                 'success' => true,
+                'quantity' => $quantity,
                 'count' => $this->cart->countItems($this->sessionId, $this->userId),
                 'total' => number_format($this->calculateTotal($items), 2, '.', ' '),
+                'warning' => $warning,
             ]);
             return;
         }
