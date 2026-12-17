@@ -7,25 +7,24 @@ use core\Request;
 use core\Slug;
 use app\Models\Product;
 use app\Models\Category;
+use app\Repositories\ProductRepository;
 
 class ProductController extends Controller
 {
-    private Product $product;
-    private Category $category;
+    private ProductRepository $repo;
 
     public function __construct(Request $request)
     {
         parent::__construct($request);
-        $this->product = new Product();
-        $this->category = new Category();
+        $this->repo = new ProductRepository(new Product(), new Category());
     }
 
     public function index(): void
     {
         $this->view('admin.products.index', [
             'title' => 'Товари',
-            'items' => $this->product->getAllForAdmin(),
-            'categories' => $this->category->getAllForMenu(),
+            'items' => $this->repo->getAllForAdmin(),
+            'categories' => $this->repo->getAllCategories(),
         ], 'admin');
     }
 
@@ -33,7 +32,7 @@ class ProductController extends Controller
     {
         $this->view('admin.products.create', [
             'title' => 'Додати товар',
-            'categories' => $this->category->getAllForMenu(),
+            'categories' => $this->repo->getAllCategories(),
             'errors' => $this->getErrors(),
             'old' => $this->getOld(),
         ], 'admin');
@@ -51,10 +50,10 @@ class ProductController extends Controller
 
         $data['slug'] = Slug::unique(
             $data['name'],
-            fn(string $slug): bool => $this->product->slugExists($slug),
+            fn(string $slug): bool => $this->repo->slugExists($slug),
             'product'
         );
-        $this->product->create($data);
+        $this->repo->createProduct($data);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Товар додано.';
         $this->redirect(BASE_URL . '/admin/products');
@@ -62,7 +61,7 @@ class ProductController extends Controller
 
     public function edit(string $id): void
     {
-        $item = $this->product->find((int)$id);
+        $item = $this->repo->getProductById((int)$id);
         if (!$item) {
             $this->redirect(BASE_URL . '/admin/products');
             return;
@@ -71,7 +70,7 @@ class ProductController extends Controller
         $this->view('admin.products.edit', [
             'title' => 'Редагувати товар',
             'item' => $item,
-            'categories' => $this->category->getAllForMenu(),
+            'categories' => $this->repo->getAllCategories(),
             'errors' => $this->getErrors(),
             'old' => $this->getOld(),
         ], 'admin');
@@ -87,15 +86,15 @@ class ProductController extends Controller
             return;
         }
 
-        $existing = $this->product->find((int)$id);
+        $existing = $this->repo->getProductById((int)$id);
         $data['slug'] = !empty($existing['slug'])
             ? $existing['slug']
             : Slug::unique(
                 $data['name'],
-                fn(string $slug): bool => $this->product->slugExists($slug, (int)$id),
+                fn(string $slug): bool => $this->repo->slugExists($slug, (int)$id),
                 'product'
             );
-        $this->product->update((int)$id, $data);
+        $this->repo->updateProduct((int)$id, $data);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Товар оновлено.';
         $this->redirect(BASE_URL . '/admin/products');
@@ -103,7 +102,7 @@ class ProductController extends Controller
 
     public function delete(string $id): void
     {
-        $this->product->delete((int)$id);
+        $this->repo->deleteProduct((int)$id);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Товар видалено.';
         $this->redirect(BASE_URL . '/admin/products');

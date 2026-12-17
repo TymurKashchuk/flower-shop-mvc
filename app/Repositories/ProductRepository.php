@@ -106,4 +106,14 @@ class ProductRepository
     {
         return $this->product->getFeatured($limit);
     }
+
+    public function getAllForAdmin(): array
+    {
+        return $this->product->getAllForAdmin();
+    }
+
+    public function slugExists(string $slug, int $excludeId = 0): bool
+    {
+        return $this->product->slugExists($slug, $excludeId);
+    }
 }
