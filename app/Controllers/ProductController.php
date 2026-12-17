@@ -3,7 +3,6 @@
 namespace app\Controllers;
 
 use core\Controller;
-use core\Middleware;
 use core\Request;
 use app\Models\Product;
 use app\Models\Category;
@@ -22,7 +21,6 @@ class ProductController extends Controller
 
     public function index(): void
     {
-        Middleware::admin();
         $this->view('admin.products.index', [
             'title' => 'Товари',
             'items' => $this->product->getAllForAdmin(),
@@ -32,7 +30,6 @@ class ProductController extends Controller
 
     public function create(): void
     {
-        Middleware::admin();
         $this->view('admin.products.create', [
             'title' => 'Додати товар',
             'categories' => $this->category->getAllForMenu(),
@@ -43,8 +40,6 @@ class ProductController extends Controller
 
     public function store(): void
     {
-        Middleware::admin();
-
         $data = $this->collectFormData();
         $errors = $this->validate($data);
 
@@ -62,7 +57,6 @@ class ProductController extends Controller
 
     public function edit(string $id): void
     {
-        Middleware::admin();
         $item = $this->product->find((int)$id);
         if (!$item) {
             $this->redirect(BASE_URL . '/admin/products');
@@ -80,8 +74,6 @@ class ProductController extends Controller
 
     public function update(string $id): void
     {
-        Middleware::admin();
-
         $data = $this->collectFormData();
         $errors = $this->validate($data);
 
@@ -102,7 +94,6 @@ class ProductController extends Controller
 
     public function delete(string $id): void
     {
-        Middleware::admin();
         $this->product->delete((int)$id);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Товар видалено.';

@@ -5,7 +5,6 @@ namespace app\Controllers;
 use app\Models\Order;
 use app\Models\OrderItem;
 use core\Controller;
-use core\Middleware;
 use core\Request;
 
 class OrderController extends Controller
@@ -22,8 +21,6 @@ class OrderController extends Controller
 
     public function adminIndex(): void
     {
-        Middleware::admin();
-
         $this->view('orders.admin_index', [
             'title' => 'Замовлення',
             'items' => $this->order->allForAdmin(),
@@ -32,7 +29,6 @@ class OrderController extends Controller
 
     public function adminShow(string $id): void
     {
-        Middleware::admin();
         $orderId = (int)$id;
 
         $order = $this->order->findForAdmin($orderId);
@@ -51,7 +47,6 @@ class OrderController extends Controller
 
     public function updateStatus(string $id): void
     {
-        Middleware::admin();
         $orderId = (int)$id;
 
         $status = (string)$this->request->post('status', '');
@@ -66,7 +61,6 @@ class OrderController extends Controller
 
     public function delete(string $id): void
     {
-        Middleware::admin();
         $orderId = (int)$id;
 
         $order = $this->order->findForAdmin($orderId);

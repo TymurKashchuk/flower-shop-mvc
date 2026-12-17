@@ -4,7 +4,6 @@ namespace app\Controllers;
 
 use core\Controller;
 use core\Database;
-use core\Middleware;
 use core\Request;
 use app\Models\Cart;
 use app\Models\Order;
@@ -23,7 +22,6 @@ class CheckoutController extends Controller
     public function __construct(Request $request)
     {
         parent::__construct($request);
-        Middleware::auth();
 
         $this->cart = new Cart();
         $this->order = new Order();

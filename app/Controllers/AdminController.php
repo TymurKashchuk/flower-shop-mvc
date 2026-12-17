@@ -4,7 +4,6 @@ namespace app\Controllers;
 
 use core\Controller;
 use core\Database;
-use core\Middleware;
 use core\Request;
 
 class AdminController extends Controller
@@ -16,8 +15,6 @@ class AdminController extends Controller
 
     public function dashboard(): void
     {
-        Middleware::admin();
-
         $db = Database::getInstance();
 
         // Key metrics

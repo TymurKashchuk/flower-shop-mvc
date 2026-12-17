@@ -3,7 +3,6 @@
 namespace app\Controllers;
 
 use core\Controller;
-use core\Middleware;
 use core\Request;
 use app\Models\User;
 
@@ -19,7 +18,6 @@ class UserController extends Controller
 
     public function adminIndex(): void
     {
-        Middleware::admin();
         $this->view('users.admin_index', [
             'title' => 'Користувачі',
             'items' => $this->user->allForAdmin(),
@@ -28,7 +26,6 @@ class UserController extends Controller
 
     public function ban(string $id): void
     {
-        Middleware::admin();
         $user = $this->user->find((int)$id);
 
         if (!$user || $user['role'] === 'admin') {
@@ -46,7 +43,6 @@ class UserController extends Controller
 
     public function unban(string $id): void
     {
-        Middleware::admin();
         $this->user->unban((int)$id);
         $_SESSION['success'] = 'Користувача розблоковано.';
         $this->redirect(BASE_URL . '/admin/users');
@@ -54,7 +50,6 @@ class UserController extends Controller
 
     public function delete(string $id): void
     {
-        Middleware::admin();
         $user = $this->user->find((int)$id);
 
         if (!$user || $user['role'] === 'admin') {

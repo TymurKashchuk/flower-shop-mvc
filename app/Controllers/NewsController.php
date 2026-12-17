@@ -3,7 +3,6 @@
 namespace app\Controllers;
 
 use core\Controller;
-use core\Middleware;
 use core\Request;
 use core\Response;
 use app\Models\News;
@@ -58,7 +57,6 @@ class NewsController extends Controller
 
     public function adminIndex(): void
     {
-        Middleware::admin();
         $this->view('news.admin_index', [
             'title' => 'Управління новинами',
             'items' => $this->news->allForAdmin(),
@@ -67,7 +65,6 @@ class NewsController extends Controller
 
     public function create(): void
     {
-        Middleware::admin();
         $this->view('news.admin_form', [
             'title' => 'Додати новину',
             'item' => null,
@@ -78,8 +75,6 @@ class NewsController extends Controller
 
     public function store(): void
     {
-        Middleware::admin();
-
         $data = $this->getFormData();
         $errors = $this->validate($data);
 
@@ -97,7 +92,6 @@ class NewsController extends Controller
 
     public function edit(string $id): void
     {
-        Middleware::admin();
         $item = $this->news->find((int)$id);
 
         if (!$item) {
@@ -116,8 +110,6 @@ class NewsController extends Controller
 
     public function update(string $id): void
     {
-        Middleware::admin();
-
         $data = $this->getFormData();
         $errors = $this->validate($data);
 
@@ -138,7 +130,6 @@ class NewsController extends Controller
 
     public function delete(string $id): void
     {
-        Middleware::admin();
         $this->news->delete((int)$id);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Новину видалено!';

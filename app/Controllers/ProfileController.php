@@ -18,11 +18,6 @@ class ProfileController extends Controller
 
     public function index(): void
     {
-        if (empty($_SESSION['user'])) {
-            $this->redirect(BASE_URL . '/login');
-            return;
-        }
-
         $user = $this->user->find($_SESSION['user']['id']);
 
         $this->view('profile.index', [
@@ -35,11 +30,6 @@ class ProfileController extends Controller
 
     public function update(): void
     {
-        if (empty($_SESSION['user'])) {
-            $this->redirect(BASE_URL . '/login');
-            return;
-        }
-
         $name = trim($this->request->post('name', ''));
         $email = trim($this->request->post('email', ''));
         $password = $this->request->post('password', '');
