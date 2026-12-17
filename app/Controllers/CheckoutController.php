@@ -40,7 +40,7 @@ class CheckoutController extends Controller
             return;
         }
 
-        $total = $this->calculateTotal($items);
+        $total = $this->cart->calculateTotal($items);
 
         $this->view('checkout.index', [
             'title' => 'Оформлення замовлення',
@@ -112,7 +112,7 @@ class CheckoutController extends Controller
             }
         }
 
-        $total = $this->calculateTotal($items);
+        $total = $this->cart->calculateTotal($items);
 
         $db = Database::getInstance();
         $db->beginTransaction();
@@ -167,10 +167,5 @@ class CheckoutController extends Controller
             'title' => 'Замовлення прийнято',
             'orderId' => $orderId,
         ]);
-    }
-
-    private function calculateTotal(array $items): float
-    {
-        return array_reduce($items, fn(float $sum, array $item): float => $sum + ($item['price'] * $item['quantity']), 0.0);
     }
 }
