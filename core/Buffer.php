@@ -45,33 +45,45 @@ class Buffer
         }
     }
 
-    private static function getFromCache(string $key): ?string{
-        $file = CACHE_PATH . '/' .md5($key) . '.cache';
-
-        if(!file_exists($file)){
-            return null;
-        }
-
-        $data = unserialize(file_get_contents($file));
-
-        if(time() > $data['expires']){
-            unlink($file);
-            return null;
-        }
-
-        return $data['content'];
+    public static function isActive(): bool
+    {
+        return self::$cacheKey !== '';
     }
 
-    private static function saveToCache(string $key, string $content): void{
-        if(!is_dir(CACHE_PATH)){
-            mkdir(CACHE_PATH,0755,true);
+    private static function getFromCache(string $key): ?string
+    {
+        $file = CACHE_PATH . '/' . md5($key) . '.cache';
+
+        if (!file_exists($file)) {
+            return null;
         }
 
-        $file = CACHE_PATH . '/' .md5($key) . '.cache';
+        $raw = file_get_contents($file);
+        if ($raw === false) {
+            return null;
+        }
 
-        file_put_contents($file, serialize([
+        $data = json_decode($raw, true);
+
+        if (!is_array($data) || !isset($data['expires'], $data['content']) || time() > $data['expires']) {
+            @unlink($file);
+            return null;
+        }
+
+        return (string)$data['content'];
+    }
+
+    private static function saveToCache(string $key, string $content): void
+    {
+        if (!is_dir(CACHE_PATH)) {
+            mkdir(CACHE_PATH, 0755, true);
+        }
+
+        $file = CACHE_PATH . '/' . md5($key) . '.cache';
+
+        file_put_contents($file, json_encode([
             'content' => $content,
             'expires' => time() + CACHE_TTL,
-        ]));
+        ], JSON_UNESCAPED_UNICODE));
     }
 }

@@ -38,8 +38,26 @@ abstract class Controller
     {
         $_SESSION['errors'] = $errors;
         $_SESSION['old'] = $old;
-        header('Location: ' . ($_SERVER['HTTP_REFERER'] ?? BASE_URL));
-        exit;
+
+        $target = BASE_URL;
+        $referer = $_SERVER['HTTP_REFERER'] ?? '';
+
+        if ($referer !== '') {
+            $baseParts = parse_url(BASE_URL);
+            $refParts = parse_url($referer);
+
+            if (
+                is_array($baseParts)
+                && is_array($refParts)
+                && ($refParts['host'] ?? null) === ($baseParts['host'] ?? null)
+                && ($refParts['scheme'] ?? null) === ($baseParts['scheme'] ?? null)
+                && ($refParts['port'] ?? null) === ($baseParts['port'] ?? null)
+            ) {
+                $target = $referer;
+            }
+        }
+
+        Response::redirect($target);
     }
 
     protected function getErrors(): array
