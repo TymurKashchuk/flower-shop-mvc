@@ -14,9 +14,9 @@ $isUsers = str_contains($currentUri, '/admin/users');
 $pendingReviewsCount = 0;
 $newOrdersCount = 0;
 try {
-    $db = \core\Database::getInstance();
-    $pendingReviewsCount = (int)$db->query("SELECT COUNT(*) FROM reviews WHERE is_active = 0")->fetchColumn();
-    $newOrdersCount = (int)$db->query("SELECT COUNT(*) FROM orders WHERE status = 'new'")->fetchColumn();
+    $badges = (new \app\Repositories\DashboardRepository())->getSidebarBadges();
+    $pendingReviewsCount = $badges['pending_reviews'];
+    $newOrdersCount = $badges['new_orders'];
 } catch (\Throwable $e) {
     // Fail silently if database is temporarily unavailable
 }

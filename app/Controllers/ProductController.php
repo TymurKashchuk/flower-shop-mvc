@@ -3,39 +3,36 @@
 namespace app\Controllers;
 
 use core\Controller;
-use core\Middleware;
 use core\Request;
+use core\Slug;
 use app\Models\Product;
 use app\Models\Category;
+use app\Repositories\ProductRepository;
 
 class ProductController extends Controller
 {
-    private Product $product;
-    private Category $category;
+    private ProductRepository $repo;
 
     public function __construct(Request $request)
     {
         parent::__construct($request);
-        $this->product = new Product();
-        $this->category = new Category();
+        $this->repo = new ProductRepository(new Product(), new Category());
     }
 
     public function index(): void
     {
-        Middleware::admin();
         $this->view('admin.products.index', [
             'title' => 'Товари',
-            'items' => $this->product->getAllForAdmin(),
-            'categories' => $this->category->getAllForMenu(),
+            'items' => $this->repo->getAllForAdmin(),
+            'categories' => $this->repo->getAllCategories(),
         ], 'admin');
     }
 
     public function create(): void
     {
-        Middleware::admin();
         $this->view('admin.products.create', [
             'title' => 'Додати товар',
-            'categories' => $this->category->getAllForMenu(),
+            'categories' => $this->repo->getAllCategories(),
             'errors' => $this->getErrors(),
             'old' => $this->getOld(),
         ], 'admin');
@@ -43,8 +40,6 @@ class ProductController extends Controller
 
     public function store(): void
     {
-        Middleware::admin();
-
         $data = $this->collectFormData();
         $errors = $this->validate($data);
 
@@ -53,8 +48,12 @@ class ProductController extends Controller
             return;
         }
 
-        $data['slug'] = $this->makeUniqueSlug($data['name']);
-        $this->product->create($data);
+        $data['slug'] = Slug::unique(
+            $data['name'],
+            fn(string $slug): bool => $this->repo->slugExists($slug),
+            'product'
+        );
+        $this->repo->createProduct($data);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Товар додано.';
         $this->redirect(BASE_URL . '/admin/products');
@@ -62,8 +61,7 @@ class ProductController extends Controller
 
     public function edit(string $id): void
     {
-        Middleware::admin();
-        $item = $this->product->find((int)$id);
+        $item = $this->repo->getProductById((int)$id);
         if (!$item) {
             $this->redirect(BASE_URL . '/admin/products');
             return;
@@ -72,7 +70,7 @@ class ProductController extends Controller
         $this->view('admin.products.edit', [
             'title' => 'Редагувати товар',
             'item' => $item,
-            'categories' => $this->category->getAllForMenu(),
+            'categories' => $this->repo->getAllCategories(),
             'errors' => $this->getErrors(),
             'old' => $this->getOld(),
         ], 'admin');
@@ -80,8 +78,6 @@ class ProductController extends Controller
 
     public function update(string $id): void
     {
-        Middleware::admin();
-
         $data = $this->collectFormData();
         $errors = $this->validate($data);
 
@@ -90,11 +86,15 @@ class ProductController extends Controller
             return;
         }
 
-        $existing = $this->product->find((int)$id);
+        $existing = $this->repo->getProductById((int)$id);
         $data['slug'] = !empty($existing['slug'])
             ? $existing['slug']
-            : $this->makeUniqueSlug($data['name'], (int)$id);
-        $this->product->update((int)$id, $data);
+            : Slug::unique(
+                $data['name'],
+                fn(string $slug): bool => $this->repo->slugExists($slug, (int)$id),
+                'product'
+            );
+        $this->repo->updateProduct((int)$id, $data);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Товар оновлено.';
         $this->redirect(BASE_URL . '/admin/products');
@@ -102,8 +102,7 @@ class ProductController extends Controller
 
     public function delete(string $id): void
     {
-        Middleware::admin();
-        $this->product->delete((int)$id);
+        $this->repo->deleteProduct((int)$id);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Товар видалено.';
         $this->redirect(BASE_URL . '/admin/products');
@@ -129,33 +128,5 @@ class ProductController extends Controller
         if ($data['price'] <= 0) $errors['price'] = 'Ціна має бути більше 0';
         if (empty($data['category_id'])) $errors['category_id'] = 'Оберіть категорію';
         return $errors;
-    }
-
-    private function makeUniqueSlug(string $name, int $excludeId = 0): string
-    {
-        $base = $this->makeSlug($name);
-        $slug = $base;
-        $suffix = 2;
-
-        while ($this->product->slugExists($slug, $excludeId)) {
-            $slug = $base . '-' . $suffix;
-            $suffix++;
-        }
-
-        return $slug;
-    }
-
-    private function makeSlug(string $name): string
-    {
-        $map = ['а' => 'a', 'б' => 'b', 'в' => 'v', 'г' => 'h', 'ґ' => 'g', 'д' => 'd', 'е' => 'e', 'є' => 'ie',
-            'ж' => 'zh', 'з' => 'z', 'и' => 'y', 'і' => 'i', 'ї' => 'i', 'й' => 'i', 'к' => 'k', 'л' => 'l',
-            'м' => 'm', 'н' => 'n', 'о' => 'o', 'п' => 'p', 'р' => 'r', 'с' => 's', 'т' => 't', 'у' => 'u',
-            'ф' => 'f', 'х' => 'kh', 'ц' => 'ts', 'ч' => 'ch', 'ш' => 'sh', 'щ' => 'shch', 'ь' => '',
-            'ю' => 'iu', 'я' => 'ia', ' ' => '-'];
-        $slug = mb_strtolower($name);
-        $slug = strtr($slug, $map);
-        $slug = preg_replace('/[^a-z0-9\-]/', '', $slug);
-        $slug = preg_replace('/-+/', '-', $slug);
-        return trim($slug, '-') ?: 'product-' . time();
     }
 }

@@ -27,7 +27,7 @@ class CartController extends Controller
     public function index(): void
     {
         $items = $this->cart->getBySession($this->sessionId, $this->userId);
-        $total = $this->calculateTotal($items);
+        $total = $this->cart->calculateTotal($items);
 
         $this->view('cart.index', [
             'title' => 'Кошик',
@@ -140,7 +140,7 @@ class CartController extends Controller
                 'success' => true,
                 'quantity' => $quantity,
                 'count' => $this->cart->countItems($this->sessionId, $this->userId),
-                'total' => number_format($this->calculateTotal($items), 2, '.', ' '),
+                'total' => number_format($this->cart->calculateTotal($items), 2, '.', ' '),
                 'warning' => $warning,
             ]);
             return;
@@ -159,7 +159,7 @@ class CartController extends Controller
             Response::json([
                 'success' => true,
                 'count' => $this->cart->countItems($this->sessionId, $this->userId),
-                'total' => number_format($this->calculateTotal($items), 2, '.', ' '),
+                'total' => number_format($this->cart->calculateTotal($items), 2, '.', ' '),
             ]);
             return;
         }
@@ -174,12 +174,5 @@ class CartController extends Controller
 
         $_SESSION['success'] = 'Кошик очищено.';
         $this->redirect(BASE_URL . '/cart');
-    }
-
-    private function calculateTotal(array $items): float
-    {
-        return array_reduce($items, function (float $sum, array $item): float {
-            return $sum + ($item['price'] * $item['quantity']);
-        }, 0.0);
     }
 }

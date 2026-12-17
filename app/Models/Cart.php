@@ -164,4 +164,13 @@ class Cart extends Model
         $stmt = $this->db->prepare("DELETE FROM {$this->table} WHERE user_id = ?");
         return $stmt->execute([$userId]);
     }
+
+    public function calculateTotal(array $items): float
+    {
+        return array_reduce(
+            $items,
+            fn(float $sum, array $item): float => $sum + ((float)$item['price'] * (int)$item['quantity']),
+            0.0
+        );
+    }
 }

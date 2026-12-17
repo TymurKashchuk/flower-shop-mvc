@@ -36,47 +36,47 @@ $router->get('/register', [AuthController::class, 'registerForm']);
 $router->post('/register', [AuthController::class, 'register'], ['csrf']);
 $router->post('/logout', [AuthController::class, 'logout'], ['csrf']);
 
-$router->get('/profile', [\app\Controllers\ProfileController::class, 'index']);
-$router->post('/profile/update', [\app\Controllers\ProfileController::class, 'update'], ['csrf']);
+$router->get('/profile', [\app\Controllers\ProfileController::class, 'index'], ['auth']);
+$router->post('/profile/update', [\app\Controllers\ProfileController::class, 'update'], ['auth', 'csrf']);
 
 //Публічні
 $router->get('/news', [NewsController::class, 'index']);
 $router->get('/news/{slug}', [NewsController::class, 'show']);
 
 //Адмін - новини
-$router->get('/admin/news', [NewsController::class, 'adminIndex']);
-$router->get('/admin/news/create', [NewsController::class, 'create']);
-$router->post('/admin/news/store', [NewsController::class, 'store'], ['csrf']);
-$router->get('/admin/news/{id}/edit', [NewsController::class, 'edit']);
-$router->post('/admin/news/{id}/update', [NewsController::class, 'update'], ['csrf']);
-$router->post('/admin/news/{id}/delete', [NewsController::class, 'delete'], ['csrf']);
+$router->get('/admin/news', [NewsController::class, 'adminIndex'], ['admin']);
+$router->get('/admin/news/create', [NewsController::class, 'create'], ['admin']);
+$router->post('/admin/news/store', [NewsController::class, 'store'], ['admin', 'csrf']);
+$router->get('/admin/news/{id}/edit', [NewsController::class, 'edit'], ['admin']);
+$router->post('/admin/news/{id}/update', [NewsController::class, 'update'], ['admin', 'csrf']);
+$router->post('/admin/news/{id}/delete', [NewsController::class, 'delete'], ['admin', 'csrf']);
 
 // Відгуки
-$router->post('/catalog/{slug}/reviews', [ReviewController::class, 'store'], ['csrf']);
-$router->get('/admin/reviews', [ReviewController::class, 'adminIndex']);
-$router->post('/admin/reviews/{id}/approve', [ReviewController::class, 'approve'], ['csrf']);
-$router->post('/admin/reviews/{id}/delete', [ReviewController::class, 'delete'], ['csrf']);
-$router->post('/admin/reviews/{id}/reply', [ReviewController::class, 'reply'], ['csrf']);
+$router->post('/catalog/{slug}/reviews', [ReviewController::class, 'store'], ['auth', 'csrf']);
+$router->get('/admin/reviews', [ReviewController::class, 'adminIndex'], ['admin']);
+$router->post('/admin/reviews/{id}/approve', [ReviewController::class, 'approve'], ['admin', 'csrf']);
+$router->post('/admin/reviews/{id}/delete', [ReviewController::class, 'delete'], ['admin', 'csrf']);
+$router->post('/admin/reviews/{id}/reply', [ReviewController::class, 'reply'], ['admin', 'csrf']);
 
-$router->get('/admin', [AdminController::class, 'dashboard']);
+$router->get('/admin', [AdminController::class, 'dashboard'], ['admin']);
 
-$router->get('/admin/users', [UserController::class, 'adminIndex']);
-$router->post('/admin/users/{id}/ban', [UserController::class, 'ban'], ['csrf']);
-$router->post('/admin/users/{id}/unban', [UserController::class, 'unban'], ['csrf']);
-$router->post('/admin/users/{id}/delete', [UserController::class, 'delete'], ['csrf']);
+$router->get('/admin/users', [UserController::class, 'adminIndex'], ['admin']);
+$router->post('/admin/users/{id}/ban', [UserController::class, 'ban'], ['admin', 'csrf']);
+$router->post('/admin/users/{id}/unban', [UserController::class, 'unban'], ['admin', 'csrf']);
+$router->post('/admin/users/{id}/delete', [UserController::class, 'delete'], ['admin', 'csrf']);
 
-$router->get('/admin/products', [ProductController::class, 'index']);
-$router->get('/admin/products/create', [ProductController::class, 'create']);
-$router->post('/admin/products/store', [ProductController::class, 'store'], ['csrf']);
-$router->get('/admin/products/{id}/edit', [ProductController::class, 'edit']);
-$router->post('/admin/products/{id}/update', [ProductController::class, 'update'], ['csrf']);
-$router->post('/admin/products/{id}/delete', [ProductController::class, 'delete'], ['csrf']);
+$router->get('/admin/products', [ProductController::class, 'index'], ['admin']);
+$router->get('/admin/products/create', [ProductController::class, 'create'], ['admin']);
+$router->post('/admin/products/store', [ProductController::class, 'store'], ['admin', 'csrf']);
+$router->get('/admin/products/{id}/edit', [ProductController::class, 'edit'], ['admin']);
+$router->post('/admin/products/{id}/update', [ProductController::class, 'update'], ['admin', 'csrf']);
+$router->post('/admin/products/{id}/delete', [ProductController::class, 'delete'], ['admin', 'csrf']);
 
-$router->get('/checkout', [CheckoutController::class, 'index']);
-$router->post('/checkout/store', [CheckoutController::class, 'store'], ['csrf']);
-$router->get('/checkout/success', [CheckoutController::class, 'success']);
+$router->get('/checkout', [CheckoutController::class, 'index'], ['auth']);
+$router->post('/checkout/store', [CheckoutController::class, 'store'], ['auth', 'csrf']);
+$router->get('/checkout/success', [CheckoutController::class, 'success'], ['auth']);
 
-$router->get('/admin/orders', [\app\Controllers\OrderController::class, 'adminIndex']);
-$router->get('/admin/orders/{id}', [\app\Controllers\OrderController::class, 'adminShow']);
-$router->post('/admin/orders/{id}/status', [\app\Controllers\OrderController::class, 'updateStatus'], ['csrf']);
-$router->post('/admin/orders/{id}/delete', [\app\Controllers\OrderController::class, 'delete'], ['csrf']);
+$router->get('/admin/orders', [\app\Controllers\OrderController::class, 'adminIndex'], ['admin']);
+$router->get('/admin/orders/{id}', [\app\Controllers\OrderController::class, 'adminShow'], ['admin']);
+$router->post('/admin/orders/{id}/status', [\app\Controllers\OrderController::class, 'updateStatus'], ['admin', 'csrf']);
+$router->post('/admin/orders/{id}/delete', [\app\Controllers\OrderController::class, 'delete'], ['admin', 'csrf']);

@@ -3,7 +3,6 @@
 namespace app\Controllers;
 
 use core\Controller;
-use core\Middleware;
 use core\Request;
 use core\Response;
 use app\Models\Review;
@@ -23,8 +22,6 @@ class ReviewController extends Controller
 
     public function store(string $slug): void
     {
-        Middleware::auth();
-
         $product = $this->product->findBySlug($slug);
         if (!$product) {
             Response::setStatus(404);
@@ -70,7 +67,6 @@ class ReviewController extends Controller
 
     public function adminIndex(): void
     {
-        Middleware::admin();
         $this->view('reviews.admin_index', [
             'title' => 'Управління відгуками',
             'items' => $this->review->allForAdmin(),
@@ -79,7 +75,6 @@ class ReviewController extends Controller
 
     public function approve(string $id): void
     {
-        Middleware::admin();
         $this->review->approve((int)$id);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Відгук опубліковано!';
@@ -88,7 +83,6 @@ class ReviewController extends Controller
 
     public function delete(string $id): void
     {
-        Middleware::admin();
         $this->review->delete((int)$id);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Відгук видалено!';
@@ -97,7 +91,6 @@ class ReviewController extends Controller
 
     public function reply(string $id): void
     {
-        Middleware::admin();
         $text = trim($this->request->post('reply', ''));
         if(mb_strlen($text) < 2) {
             $_SESSION['error'] = 'Відповідь занадто коротка.';

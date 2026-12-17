@@ -3,9 +3,9 @@
 namespace app\Controllers;
 
 use core\Controller;
-use core\Middleware;
 use core\Request;
 use core\Response;
+use core\Slug;
 use app\Models\News;
 
 class NewsController extends Controller
@@ -58,7 +58,6 @@ class NewsController extends Controller
 
     public function adminIndex(): void
     {
-        Middleware::admin();
         $this->view('news.admin_index', [
             'title' => 'Управління новинами',
             'items' => $this->news->allForAdmin(),
@@ -67,7 +66,6 @@ class NewsController extends Controller
 
     public function create(): void
     {
-        Middleware::admin();
         $this->view('news.admin_form', [
             'title' => 'Додати новину',
             'item' => null,
@@ -78,8 +76,6 @@ class NewsController extends Controller
 
     public function store(): void
     {
-        Middleware::admin();
-
         $data = $this->getFormData();
         $errors = $this->validate($data);
 
@@ -88,7 +84,11 @@ class NewsController extends Controller
             return;
         }
 
-        $data['slug'] = $this->makeUniqueSlug($data['title']);
+        $data['slug'] = Slug::unique(
+            $data['title'],
+            fn(string $slug): bool => $this->news->slugExists($slug),
+            'news'
+        );
         $this->news->create($data);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Новину додано!';
@@ -97,7 +97,6 @@ class NewsController extends Controller
 
     public function edit(string $id): void
     {
-        Middleware::admin();
         $item = $this->news->find((int)$id);
 
         if (!$item) {
@@ -116,8 +115,6 @@ class NewsController extends Controller
 
     public function update(string $id): void
     {
-        Middleware::admin();
-
         $data = $this->getFormData();
         $errors = $this->validate($data);
 
@@ -129,7 +126,11 @@ class NewsController extends Controller
         $existing = $this->news->find((int)$id);
         $data['slug'] = !empty($existing['slug'])
             ? $existing['slug']
-            : $this->makeUniqueSlug($data['title'], (int)$id);
+            : Slug::unique(
+                $data['title'],
+                fn(string $slug): bool => $this->news->slugExists($slug, (int)$id),
+                'news'
+            );
         $this->news->update((int)$id, $data);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Новину оновлено!';
@@ -138,7 +139,6 @@ class NewsController extends Controller
 
     public function delete(string $id): void
     {
-        Middleware::admin();
         $this->news->delete((int)$id);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Новину видалено!';
@@ -150,7 +150,6 @@ class NewsController extends Controller
         $title = trim($this->request->post('title', ''));
         return [
             'title' => $title,
-            'slug' => $this->makeSlug($title),
             'content' => trim($this->request->post('content', '')),
             'image' => trim($this->request->post('image', '')),
             'is_active' => (int)(bool)$this->request->post('is_active'),
@@ -167,32 +166,5 @@ class NewsController extends Controller
             $errors['content'] = 'Текст занадто короткий';
         }
         return $errors;
-    }
-
-    private function makeUniqueSlug(string $title, int $excludeId = 0): string
-    {
-        $base = $this->makeSlug($title) ?: 'news-' . time();
-        $slug = $base;
-        $suffix = 2;
-
-        while ($this->news->slugExists($slug, $excludeId)) {
-            $slug = $base . '-' . $suffix;
-            $suffix++;
-        }
-
-        return $slug;
-    }
-
-    private function makeSlug(string $title): string
-    {
-        $map = ['а' => 'a', 'б' => 'b', 'в' => 'v', 'г' => 'g', 'д' => 'd', 'е' => 'e', 'є' => 'ye',
-            'ж' => 'zh', 'з' => 'z', 'и' => 'y', 'і' => 'i', 'ї' => 'yi', 'й' => 'y', 'к' => 'k',
-            'л' => 'l', 'м' => 'm', 'н' => 'n', 'о' => 'o', 'п' => 'p', 'р' => 'r', 'с' => 's',
-            'т' => 't', 'у' => 'u', 'ф' => 'f', 'х' => 'kh', 'ц' => 'ts', 'ч' => 'ch', 'ш' => 'sh',
-            'щ' => 'shch', 'ь' => '', 'ю' => 'yu', 'я' => 'ya'];
-        $slug = mb_strtolower($title);
-        $slug = strtr($slug, $map);
-        $slug = preg_replace('/[^a-z0-9]+/', '-', $slug);
-        return trim($slug, '-');
     }
 }
