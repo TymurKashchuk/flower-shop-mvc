@@ -4,6 +4,7 @@ namespace app\Controllers;
 
 use core\Controller;
 use core\Request;
+use core\Slug;
 use app\Models\Product;
 use app\Models\Category;
 
@@ -48,7 +49,11 @@ class ProductController extends Controller
             return;
         }
 
-        $data['slug'] = $this->makeUniqueSlug($data['name']);
+        $data['slug'] = Slug::unique(
+            $data['name'],
+            fn(string $slug): bool => $this->product->slugExists($slug),
+            'product'
+        );
         $this->product->create($data);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Товар додано.';
@@ -85,7 +90,11 @@ class ProductController extends Controller
         $existing = $this->product->find((int)$id);
         $data['slug'] = !empty($existing['slug'])
             ? $existing['slug']
-            : $this->makeUniqueSlug($data['name'], (int)$id);
+            : Slug::unique(
+                $data['name'],
+                fn(string $slug): bool => $this->product->slugExists($slug, (int)$id),
+                'product'
+            );
         $this->product->update((int)$id, $data);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Товар оновлено.';
@@ -120,33 +129,5 @@ class ProductController extends Controller
         if ($data['price'] <= 0) $errors['price'] = 'Ціна має бути більше 0';
         if (empty($data['category_id'])) $errors['category_id'] = 'Оберіть категорію';
         return $errors;
-    }
-
-    private function makeUniqueSlug(string $name, int $excludeId = 0): string
-    {
-        $base = $this->makeSlug($name);
-        $slug = $base;
-        $suffix = 2;
-
-        while ($this->product->slugExists($slug, $excludeId)) {
-            $slug = $base . '-' . $suffix;
-            $suffix++;
-        }
-
-        return $slug;
-    }
-
-    private function makeSlug(string $name): string
-    {
-        $map = ['а' => 'a', 'б' => 'b', 'в' => 'v', 'г' => 'h', 'ґ' => 'g', 'д' => 'd', 'е' => 'e', 'є' => 'ie',
-            'ж' => 'zh', 'з' => 'z', 'и' => 'y', 'і' => 'i', 'ї' => 'i', 'й' => 'i', 'к' => 'k', 'л' => 'l',
-            'м' => 'm', 'н' => 'n', 'о' => 'o', 'п' => 'p', 'р' => 'r', 'с' => 's', 'т' => 't', 'у' => 'u',
-            'ф' => 'f', 'х' => 'kh', 'ц' => 'ts', 'ч' => 'ch', 'ш' => 'sh', 'щ' => 'shch', 'ь' => '',
-            'ю' => 'iu', 'я' => 'ia', ' ' => '-'];
-        $slug = mb_strtolower($name);
-        $slug = strtr($slug, $map);
-        $slug = preg_replace('/[^a-z0-9\-]/', '', $slug);
-        $slug = preg_replace('/-+/', '-', $slug);
-        return trim($slug, '-') ?: 'product-' . time();
     }
 }
