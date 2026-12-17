@@ -81,6 +81,7 @@ class ReviewController extends Controller
     {
         Middleware::admin();
         $this->review->approve((int)$id);
+        \core\Buffer::clearCache();
         $_SESSION['success'] = 'Відгук опубліковано!';
         $this->redirect(BASE_URL . '/admin/reviews');
     }
@@ -89,6 +90,7 @@ class ReviewController extends Controller
     {
         Middleware::admin();
         $this->review->delete((int)$id);
+        \core\Buffer::clearCache();
         $_SESSION['success'] = 'Відгук видалено!';
         $this->redirect(BASE_URL . '/admin/reviews');
     }
@@ -104,6 +106,7 @@ class ReviewController extends Controller
         }
 
         $this->review->reply((int)$id, $text);
+        \core\Buffer::clearCache();
         $_SESSION['success'] = 'Відповідь збережено!';
         $this->redirect(BASE_URL . '/admin/reviews');
     }

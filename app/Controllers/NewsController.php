@@ -21,7 +21,8 @@ class NewsController extends Controller
     public function index(): void
     {
         $page = max(1, (int)$this->request->get('page', 1));
-        $month = $this->request->get('month') ?: null;
+        $rawMonth = (string)$this->request->get('month', '');
+        $month = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $rawMonth) ? $rawMonth : null;
         $perPage = 6;
 
         $total = $this->news->countFiltered($month);
@@ -87,6 +88,7 @@ class NewsController extends Controller
             return;
         }
 
+        $data['slug'] = $this->makeUniqueSlug($data['title']);
         $this->news->create($data);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Новину додано!';
@@ -124,6 +126,10 @@ class NewsController extends Controller
             return;
         }
 
+        $existing = $this->news->find((int)$id);
+        $data['slug'] = !empty($existing['slug'])
+            ? $existing['slug']
+            : $this->makeUniqueSlug($data['title'], (int)$id);
         $this->news->update((int)$id, $data);
         \core\Buffer::clearCache();
         $_SESSION['success'] = 'Новину оновлено!';
@@ -161,6 +167,20 @@ class NewsController extends Controller
             $errors['content'] = 'Текст занадто короткий';
         }
         return $errors;
+    }
+
+    private function makeUniqueSlug(string $title, int $excludeId = 0): string
+    {
+        $base = $this->makeSlug($title) ?: 'news-' . time();
+        $slug = $base;
+        $suffix = 2;
+
+        while ($this->news->slugExists($slug, $excludeId)) {
+            $slug = $base . '-' . $suffix;
+            $suffix++;
+        }
+
+        return $slug;
     }
 
     private function makeSlug(string $title): string

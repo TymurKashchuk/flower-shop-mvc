@@ -52,13 +52,23 @@ class CartController extends Controller
         $product = $this->product->find($productId);
 
         if (!$product || !$product['is_active']) {
-            $_SESSION['error'] = 'Товар не знайдено.';
+            $msg = 'Товар не знайдено.';
+            if ($this->request->isAjax()) {
+                Response::json(['success' => false, 'message' => $msg], 404);
+                return;
+            }
+            $_SESSION['error'] = $msg;
             $this->redirect(BASE_URL . '/catalog');
             return;
         }
 
         if ($product['stock'] <= 0) {
-            $_SESSION['error'] = 'На жаль, цього товару немає в наявності.';
+            $msg = 'На жаль, цього товару немає в наявності.';
+            if ($this->request->isAjax()) {
+                Response::json(['success' => false, 'message' => $msg], 400);
+                return;
+            }
+            $_SESSION['error'] = $msg;
             $this->redirect(BASE_URL . '/catalog/' . $product['slug']);
             return;
         }
@@ -99,6 +109,8 @@ class CartController extends Controller
         $itemId = (int)$this->request->post('item_id');
         $quantity = (int)$this->request->post('quantity');
 
+        $warning = null;
+
         if ($quantity < 1) {
             $this->cart->removeItem($itemId, $this->sessionId, $this->userId);
         } else {
@@ -110,7 +122,10 @@ class CartController extends Controller
                 $limitedQty   = min($quantity, $product['stock'] ?? $quantity);
 
                 if ($limitedQty < $quantity) {
-                    $_SESSION['error'] = 'Доступно лише ' . $product['stock'] . ' шт.';
+                    $warning = 'Доступно лише ' . $product['stock'] . ' шт.';
+                    if (!$this->request->isAjax()) {
+                        $_SESSION['error'] = $warning;
+                    }
                 }
 
                 $quantity = $limitedQty;
@@ -123,8 +138,10 @@ class CartController extends Controller
             $items = $this->cart->getBySession($this->sessionId, $this->userId);
             Response::json([
                 'success' => true,
+                'quantity' => $quantity,
                 'count' => $this->cart->countItems($this->sessionId, $this->userId),
                 'total' => number_format($this->calculateTotal($items), 2, '.', ' '),
+                'warning' => $warning,
             ]);
             return;
         }

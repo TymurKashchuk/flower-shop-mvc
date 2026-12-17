@@ -64,9 +64,13 @@
                           stroke-linecap="round"/>
                 </svg>
                 <?php
-                $cart = new \app\Models\Cart();
-                $userId = $_SESSION['user']['id'] ?? null;
-                $cartCount = $cart->countItems(session_id(), $userId);
+                if (\core\Buffer::isActive()) {
+                    $cartCount = 0;
+                } else {
+                    $cart = new \app\Models\Cart();
+                    $userId = $_SESSION['user']['id'] ?? null;
+                    $cartCount = $cart->countItems(session_id(), $userId);
+                }
                 ?>
                 <span class="cart-count" aria-live="polite"><?= $cartCount ?></span>
             </a>

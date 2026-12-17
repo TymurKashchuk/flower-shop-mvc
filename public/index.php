@@ -62,7 +62,10 @@ $noCache = $request->method !== 'GET'
 if ($noCache) {
     $router->run();
 } else {
-    $cacheKey = $request->method . ':' . $request->uri . ':' . http_build_query($_GET);
+    $allowedCacheParams = ['page', 'category', 'price_min', 'price_max', 'month'];
+    $filteredQuery = array_intersect_key($_GET, array_flip($allowedCacheParams));
+    ksort($filteredQuery);
+    $cacheKey = $request->method . ':' . $request->uri . ':' . http_build_query($filteredQuery);
     \core\Buffer::start($cacheKey);
     $router->run();
     \core\Buffer::end();
