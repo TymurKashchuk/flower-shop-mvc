@@ -39,6 +39,7 @@ $currentImage = $old['image'] ?? ($item['image'] ?? '');
 </div>
 
 <form action="<?= $action ?>" method="POST" class="admin-form-grid">
+    <?= \core\Middleware::csrfField() ?>
     <!-- Left Column: Content -->
     <div class="admin-card">
         <div class="admin-card__header">

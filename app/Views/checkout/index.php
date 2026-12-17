@@ -14,6 +14,7 @@
     <div class="checkout-layout">
 
         <form action="<?= BASE_URL ?>/checkout/store" method="POST" class="checkout-form">
+            <?= \core\Middleware::csrfField() ?>
 
             <div class="form-group">
                 <label class="form-label" for="name">Імʼя та прізвище</label>

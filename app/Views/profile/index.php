@@ -15,6 +15,7 @@
 
         <form action="<?= BASE_URL ?>/profile/update" method="POST" novalidate
               style="display:flex; flex-direction:column; gap:var(--space-6)">
+            <?= \core\Middleware::csrfField() ?>
 
             <div class="form-group" style="margin-bottom:0">
                 <label class="form-label" for="name">Ім'я</label>

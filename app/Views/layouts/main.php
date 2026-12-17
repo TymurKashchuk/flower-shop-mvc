@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="base-url" content="<?= BASE_URL ?>">
+    <meta name="csrf-token" content="<?= htmlspecialchars(\core\Middleware::generateCsrf(), ENT_QUOTES, 'UTF-8') ?>">
     <title><?= htmlspecialchars($title ?? 'Квітковий салон') ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -119,14 +120,18 @@
                             </a>
                         <?php endif; ?>
 
-                        <a href="<?= BASE_URL ?>/logout" class="user-menu__item user-menu__item--danger">
-                            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                                <path d="M7 3H4a1 1 0 00-1 1v12a1 1 0 001 1h3M13 14l3-4-3-4M16 10H7"
-                                      stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
-                                      stroke-linejoin="round"/>
-                            </svg>
-                            Вийти
-                        </a>
+                        <form action="<?= BASE_URL ?>/logout" method="POST" style="margin:0">
+                            <?= \core\Middleware::csrfField() ?>
+                            <button type="submit" class="user-menu__item user-menu__item--danger"
+                                    style="width:100%;border:none;background:none;text-align:left;cursor:pointer;font:inherit">
+                                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                                    <path d="M7 3H4a1 1 0 00-1 1v12a1 1 0 001 1h3M13 14l3-4-3-4M16 10H7"
+                                          stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                          stroke-linejoin="round"/>
+                                </svg>
+                                Вийти
+                            </button>
+                        </form>
                     </div>
                 </div>
             <?php else: ?>

@@ -72,6 +72,7 @@ $hasReviewed = $hasReviewed ?? false;
 
             <!-- Кількість + кошик -->
             <form id="add-to-cart-form" class="product-page__order" action="<?= BASE_URL ?>/cart/add" method="POST">
+                <?= \core\Middleware::csrfField() ?>
                 <input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>">
 
                 <div class="quantity-control">
@@ -200,6 +201,7 @@ $hasReviewed = $hasReviewed ?? false;
                 <h3 class="review-form__title">Залишити відгук</h3>
                 <form class="review-form" method="POST"
                       action="<?= BASE_URL ?>/catalog/<?= htmlspecialchars($product['slug']) ?>/reviews">
+                    <?= \core\Middleware::csrfField() ?>
 
                     <div class="form-group">
                         <label class="form-label">Оцінка</label>

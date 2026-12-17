@@ -114,6 +114,7 @@
                             <form method="POST"
                                   action="<?= BASE_URL ?>/admin/products/<?= (int)$p['id'] ?>/delete"
                                   onsubmit="return confirm('Ви впевнені, що хочете видалити товар &quot;<?= htmlspecialchars($p['name'], ENT_QUOTES) ?>&quot;?')">
+                                <?= \core\Middleware::csrfField() ?>
                                 <button type="submit"
                                         class="admin-btn admin-btn--sm admin-btn--danger"
                                         title="Видалити товар">

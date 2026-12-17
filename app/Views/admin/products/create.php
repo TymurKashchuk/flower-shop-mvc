@@ -20,6 +20,7 @@ $old ??= [];
 </div>
 
 <form method="POST" action="<?= BASE_URL ?>/admin/products/store" class="admin-form-grid">
+    <?= \core\Middleware::csrfField() ?>
     
     <!-- Left Column: Primary info -->
     <div class="admin-card">

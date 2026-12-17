@@ -16,6 +16,7 @@
         <?php endif; ?>
 
         <form class="auth-form" action="<?= BASE_URL ?>/login" method="POST" novalidate>
+            <?= \core\Middleware::csrfField() ?>
             <div class="form-group <?= !empty($errors['email']) ? 'form-group--error' : '' ?>">
                 <label for="email" class="form-label">Email</label>
                 <input

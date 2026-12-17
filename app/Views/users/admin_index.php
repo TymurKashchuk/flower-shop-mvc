@@ -95,6 +95,7 @@
                             <?php if ($u['role'] !== 'admin'): ?>
                                 <?php if ($u['is_banned']): ?>
                                     <form method="POST" action="<?= BASE_URL ?>/admin/users/<?= $u['id'] ?>/unban">
+                                        <?= \core\Middleware::csrfField() ?>
                                         <button class="admin-btn admin-btn--sm admin-btn--success" title="Розблокувати">
                                             Розблокувати
                                         </button>
@@ -103,6 +104,7 @@
                                     <form method="POST"
                                           action="<?= BASE_URL ?>/admin/users/<?= $u['id'] ?>/ban"
                                           onsubmit="return confirm('Заблокувати доступ користувачу <?= htmlspecialchars($u['name'], ENT_QUOTES) ?>?')">
+                                        <?= \core\Middleware::csrfField() ?>
                                         <button class="admin-btn admin-btn--sm admin-btn--secondary" style="color:var(--admin-warning)" title="Заблокувати">
                                             Заблокувати
                                         </button>
@@ -112,6 +114,7 @@
                                 <form method="POST"
                                       action="<?= BASE_URL ?>/admin/users/<?= $u['id'] ?>/delete"
                                       onsubmit="return confirm('Видалити користувача <?= htmlspecialchars($u['name'], ENT_QUOTES) ?>? Це незворотно.')">
+                                    <?= \core\Middleware::csrfField() ?>
                                     <button class="admin-btn admin-btn--sm admin-btn--danger" title="Видалити акаунт">
                                         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75">
                                             <path d="M6 7h8m-7 0v8a1 1 0 001 1h4a1 1 0 001-1V7m-5-3h2a1 1 0 011 1v2H7V5a1 1 0 011-1z"/>

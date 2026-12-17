@@ -1,4 +1,18 @@
 const BASE_URL = document.querySelector('meta[name="base-url"]')?.content ?? '';
+let csrfReady = Promise.resolve();
+
+function getCsrfToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+}
+
+function syncCsrfToken(token) {
+    if (!token) return;
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta) meta.setAttribute('content', token);
+    document.querySelectorAll('input[name="_csrf"]').forEach(input => {
+        input.value = token;
+    });
+}
 
 function escapeHtml(str) {
     return String(str)
@@ -111,10 +125,14 @@ function initCart() {
         const formData = new FormData();
         formData.append('item_id', itemId);
         formData.append('quantity', quantity);
+        formData.append('_csrf', getCsrfToken());
 
         fetch(BASE_URL + '/cart/update', {
             method: 'POST',
-            headers: {'X-Requested-With': 'XMLHttpRequest'},
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-Token': getCsrfToken(),
+            },
             body: formData,
         })
             .then(r => r.json())
@@ -159,10 +177,14 @@ function initCart() {
             const itemId = removeBtn.dataset.itemId;
             const formData = new FormData();
             formData.append('item_id', itemId);
+            formData.append('_csrf', getCsrfToken());
 
             fetch(BASE_URL + '/cart/remove', {
                 method: 'POST',
-                headers: {'X-Requested-With': 'XMLHttpRequest'},
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-Token': getCsrfToken(),
+                },
                 body: formData,
             })
                 .then(r => r.json())
@@ -210,12 +232,20 @@ function initAddToCart() {
     form.addEventListener('submit', function (e) {
         e.preventDefault();
 
-        const formData = new FormData(form);
+        csrfReady.then(() => {
+            const formData = new FormData(form);
+            if (!formData.get('_csrf')) {
+                formData.set('_csrf', getCsrfToken());
+            }
 
-        fetch(BASE_URL + '/cart/add', {
-            method: 'POST',
-            headers: {'X-Requested-With': 'XMLHttpRequest'},
-            body: formData,
+            return fetch(BASE_URL + '/cart/add', {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-Token': getCsrfToken(),
+                },
+                body: formData,
+            });
         })
             .then(r => r.json())
             .then(data => {
@@ -256,13 +286,14 @@ function initUserMenu() {
 }
 
 function initCartCount() {
-    fetch(BASE_URL + '/cart/count', {
+    csrfReady = fetch(BASE_URL + '/cart/count', {
         headers: {'X-Requested-With': 'XMLHttpRequest'}
     })
         .then(r => r.json())
         .then(data => {
             const countEl = document.querySelector('.cart-count');
             if (countEl) countEl.textContent = data.count;
+            if (data.csrf) syncCsrfToken(data.csrf);
         })
         .catch(() => {
         });

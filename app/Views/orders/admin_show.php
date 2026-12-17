@@ -170,6 +170,7 @@
             </div>
             <div class="admin-card__body">
                 <form method="POST" action="<?= BASE_URL ?>/admin/orders/<?= (int)$order['id'] ?>/status">
+                    <?= \core\Middleware::csrfField() ?>
                     <div class="admin-form-group">
                         <label class="admin-form-label" for="orderStatusSelect">Поточний стан</label>
                         <select name="status" id="orderStatusSelect" class="admin-select" style="margin-bottom:12px">
@@ -199,6 +200,7 @@
                 <form method="POST"
                       action="<?= BASE_URL ?>/admin/orders/<?= (int)$order['id'] ?>/delete"
                       onsubmit="return confirm('Видалити замовлення #<?= (int)$order['id'] ?>? Це незворотно.')">
+                    <?= \core\Middleware::csrfField() ?>
                     <button type="submit" class="admin-btn admin-btn--danger" style="width:100%">
                         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75">
                             <path d="M6 7h8m-7 0v8a1 1 0 001 1h4a1 1 0 001-1V7m-5-3h2a1 1 0 011 1v2H7V5a1 1 0 011-1z"/>

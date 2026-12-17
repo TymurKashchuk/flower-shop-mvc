@@ -111,6 +111,7 @@
                             <form method="POST"
                                   action="<?= BASE_URL ?>/admin/orders/<?= (int)$order['id'] ?>/delete"
                                   onsubmit="return confirm('Видалити замовлення #<?= (int)$order['id'] ?>?')">
+                                <?= \core\Middleware::csrfField() ?>
                                 <button type="submit"
                                         class="admin-btn admin-btn--sm admin-btn--danger"
                                         title="Видалити замовлення">
