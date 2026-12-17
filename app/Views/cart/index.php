@@ -126,6 +126,7 @@
                     Оформити замовлення
                 </a>
                 <form action="<?= BASE_URL ?>/cart/clear" method="POST" class="cart-summary__clear-form">
+                    <?= \core\Middleware::csrfField() ?>
                     <button type="submit" class="btn btn-ghost cart-summary__clear">
                         Очистити кошик
                     </button>

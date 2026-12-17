@@ -117,6 +117,7 @@
 
                             <?php if (!$r['is_active']): ?>
                                 <form method="POST" action="<?= BASE_URL ?>/admin/reviews/<?= $r['id'] ?>/approve">
+                                    <?= \core\Middleware::csrfField() ?>
                                     <button class="admin-btn admin-btn--sm admin-btn--success" title="Схвалити і опублікувати">
                                         <svg viewBox="0 0 20 20" fill="currentColor">
                                             <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
@@ -129,6 +130,7 @@
                             <form method="POST"
                                   action="<?= BASE_URL ?>/admin/reviews/<?= $r['id'] ?>/delete"
                                   onsubmit="return confirm('Видалити цей відгук?')">
+                                <?= \core\Middleware::csrfField() ?>
                                 <button class="admin-btn admin-btn--sm admin-btn--danger" title="Видалити">
                                     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75">
                                         <path d="M6 7h8m-7 0v8a1 1 0 001 1h4a1 1 0 001-1V7m-5-3h2a1 1 0 011 1v2H7V5a1 1 0 011-1z"/>
@@ -164,6 +166,7 @@
         </div>
 
         <form method="POST" id="reviewReplyForm" action="">
+            <?= \core\Middleware::csrfField() ?>
             <div class="admin-modal__body">
                 <!-- Quote of the customer review -->
                 <div class="admin-modal-review-quote">

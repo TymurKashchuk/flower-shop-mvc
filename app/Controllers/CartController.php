@@ -40,6 +40,7 @@ class CartController extends Controller
     {
         Response::json([
             'count' => $this->cart->countItems($this->sessionId, $this->userId),
+            'csrf' => \core\Middleware::generateCsrf(),
         ]);
     }
 

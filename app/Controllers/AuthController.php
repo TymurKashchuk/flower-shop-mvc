@@ -57,15 +57,22 @@ class AuthController extends Controller
             return;
         }
 
+        if ((int)($user['is_banned'] ?? 0) === 1) {
+            $this->redirect(BASE_URL . '/login?reason=banned');
+            return;
+        }
+
         $_SESSION['user'] = [
             'id' => $user['id'],
             'name' => $user['name'],
+            'email' => $user['email'],
             'role' => $user['role'],
         ];
 
         $cart = new \app\Models\Cart();
         $cart->mergeSessionToUser(session_id(), $user['id']);
         session_regenerate_id(true);
+        unset($_SESSION['csrf_token']);
 
         $this->redirect($user['role'] === 'admin' ? BASE_URL . '/admin' : BASE_URL . '/');
     }
@@ -120,11 +127,13 @@ class AuthController extends Controller
         $_SESSION['user'] = [
             'id' => $user['id'],
             'name' => $user['name'],
+            'email' => $user['email'],
             'role' => $user['role'],
         ];
         $cart = new \app\Models\Cart();
         $cart->mergeSessionToUser(session_id(), $user['id']);
         session_regenerate_id(true);
+        unset($_SESSION['csrf_token']);
 
         $_SESSION['success'] = 'Ласкаво просимо, ' . $name . '!';
         $this->redirect(BASE_URL . '/');
@@ -144,7 +153,6 @@ class AuthController extends Controller
             );
         }
         session_destroy();
-        header('Location: ' . BASE_URL . '/login');
-        exit;
+        $this->redirect(BASE_URL . '/login');
     }
 }

@@ -7,6 +7,7 @@
     <div class="auth-card">
         <h1 class="auth-card__title">Реєстрація</h1>
         <form class="auth-form" action="<?= BASE_URL ?>/register" method="POST" novalidate>
+            <?= \core\Middleware::csrfField() ?>
             <div class="form-group <?= !empty($errors['name']) ? 'form-group--error' : '' ?>">
                 <label for="name" class="form-label">Ім'я</label>
                 <input
