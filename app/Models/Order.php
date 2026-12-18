@@ -74,6 +74,24 @@ class Order extends Model
         $this->db->beginTransaction();
 
         try {
+            $lockStmt = $this->db->prepare("SELECT id, status FROM orders WHERE id = ? FOR UPDATE");
+            $lockStmt->execute([$id]);
+            $order = $lockStmt->fetch();
+
+            if (!$order) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            if (in_array($order['status'], ['new', 'processing'], true)) {
+                $itemsStmt = $this->db->prepare("SELECT product_id, qty FROM order_items WHERE order_id = ?");
+                $itemsStmt->execute([$id]);
+                $productModel = new Product();
+                foreach ($itemsStmt->fetchAll() as $item) {
+                    $productModel->incrementStock((int)$item['product_id'], (int)$item['qty']);
+                }
+            }
+
             $stmt = $this->db->prepare("DELETE FROM order_items WHERE order_id = ?");
             $stmt->execute([$id]);
 
