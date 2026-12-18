@@ -52,8 +52,23 @@ class OrderController extends Controller
         $status = (string)$this->request->post('status', '');
         $allowed = ['new', 'processing', 'done', 'cancelled'];
 
-        if (in_array($status, $allowed, true)) {
-            $this->order->updateStatus($orderId, $status);
+        if (!in_array($status, $allowed, true)) {
+            $_SESSION['error'] = 'Некоректний статус замовлення.';
+            $this->redirect(BASE_URL . '/admin/orders/' . $orderId);
+            return;
+        }
+
+        $result = $this->order->updateStatusWithStockSync($orderId, $status);
+
+        if (!$result['ok']) {
+            $_SESSION['error'] = $result['error'] ?? 'Не вдалося оновити статус замовлення.';
+        } else {
+            if (!empty($result['stock_changed'])) {
+                \core\Buffer::clearCache();
+            }
+            $_SESSION['success'] = $status === 'cancelled' && !empty($result['stock_changed'])
+                ? 'Замовлення скасовано, залишки товарів повернуто на склад.'
+                : 'Статус замовлення оновлено.';
         }
 
         $this->redirect(BASE_URL . '/admin/orders/' . $orderId);
