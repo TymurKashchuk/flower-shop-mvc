@@ -4,25 +4,37 @@ namespace app\Controllers;
 
 use core\Controller;
 use core\Request;
+use app\Models\Order;
+use app\Models\OrderItem;
 use app\Models\User;
 
 class ProfileController extends Controller
 {
     private User $user;
+    private Order $order;
+    private OrderItem $orderItem;
 
     public function __construct(Request $request)
     {
         parent::__construct($request);
         $this->user = new User();
+        $this->order = new Order();
+        $this->orderItem = new OrderItem();
     }
 
     public function index(): void
     {
-        $user = $this->user->find($_SESSION['user']['id']);
+        $userId = (int)$_SESSION['user']['id'];
+        $user = $this->user->find($userId);
+        $orders = $this->order->getByUser($userId);
+        $orderIds = array_column($orders, 'id');
+        $itemsByOrder = $this->orderItem->getByOrderIds($orderIds);
 
         $this->view('profile.index', [
             'title' => 'Мій профіль',
             'user' => $user,
+            'orders' => $orders,
+            'itemsByOrder' => $itemsByOrder,
             'errors' => $this->getErrors(),
             'old' => $this->getOld(),
         ]);
@@ -71,5 +83,37 @@ class ProfileController extends Controller
         $_SESSION['user']['email'] = $email;
         $_SESSION['success'] = 'Профіль оновлено!';
         $this->redirect(BASE_URL . '/profile');
+    }
+
+    public function cancelOrder(string $id): void
+    {
+        $orderId = (int)$id;
+        $userId = (int)$_SESSION['user']['id'];
+        $order = $this->order->findByUser($orderId, $userId);
+
+        if (!$order) {
+            $_SESSION['error'] = 'Замовлення не знайдено.';
+            $this->redirect(BASE_URL . '/profile#orders');
+            return;
+        }
+
+        if ($order['status'] !== 'new') {
+            $_SESSION['error'] = 'Скасувати можна лише нове замовлення до початку обробки.';
+            $this->redirect(BASE_URL . '/profile#orders');
+            return;
+        }
+
+        $result = $this->order->updateStatusWithStockSync($orderId, 'cancelled');
+
+        if (!$result['ok']) {
+            $_SESSION['error'] = $result['error'] ?? 'Не вдалося скасувати замовлення.';
+        } else {
+            if (!empty($result['stock_changed'])) {
+                \core\Buffer::clearCache();
+            }
+            $_SESSION['success'] = 'Замовлення #' . $orderId . ' скасовано.';
+        }
+
+        $this->redirect(BASE_URL . '/profile#orders');
     }
 }

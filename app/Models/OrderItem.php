@@ -38,4 +38,29 @@ class OrderItem extends Model
 
         return $stmt->fetchAll();
     }
+
+    public function getByOrderIds(array $orderIds): array
+    {
+        $orderIds = array_values(array_unique(array_map('intval', $orderIds)));
+        if (empty($orderIds)) {
+            return [];
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($orderIds), '?'));
+        $stmt = $this->db->prepare("
+            SELECT oi.*, p.name AS product_name, p.slug AS product_slug, p.image AS product_image
+            FROM order_items oi
+            LEFT JOIN products p ON p.id = oi.product_id
+            WHERE oi.order_id IN ({$placeholders})
+            ORDER BY oi.id ASC
+        ");
+        $stmt->execute($orderIds);
+
+        $grouped = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $grouped[(int)$row['order_id']][] = $row;
+        }
+
+        return $grouped;
+    }
 }

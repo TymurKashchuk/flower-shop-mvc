@@ -45,11 +45,53 @@ class Order extends Model
         return $order ?: null;
     }
 
+    public function getByUser(int $userId): array
+    {
+        $stmt = $this->db->prepare("
+            SELECT *
+            FROM orders
+            WHERE user_id = ?
+            ORDER BY created_at DESC, id DESC
+        ");
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
+    public function findByUser(int $id, int $userId): ?array
+    {
+        $stmt = $this->db->prepare("
+            SELECT *
+            FROM orders
+            WHERE id = ? AND user_id = ?
+            LIMIT 1
+        ");
+        $stmt->execute([$id, $userId]);
+        return $stmt->fetch() ?: null;
+    }
+
     public function deleteWithItems(int $id): bool
     {
         $this->db->beginTransaction();
 
         try {
+            $lockStmt = $this->db->prepare("SELECT id, status FROM orders WHERE id = ? FOR UPDATE");
+            $lockStmt->execute([$id]);
+            $order = $lockStmt->fetch();
+
+            if (!$order) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            if (in_array($order['status'], ['new', 'processing'], true)) {
+                $itemsStmt = $this->db->prepare("SELECT product_id, qty FROM order_items WHERE order_id = ?");
+                $itemsStmt->execute([$id]);
+                $productModel = new Product();
+                foreach ($itemsStmt->fetchAll() as $item) {
+                    $productModel->incrementStock((int)$item['product_id'], (int)$item['qty']);
+                }
+            }
+
             $stmt = $this->db->prepare("DELETE FROM order_items WHERE order_id = ?");
             $stmt->execute([$id]);
 
@@ -68,6 +110,63 @@ class Order extends Model
     {
         $stmt = $this->db->prepare("UPDATE orders SET status = ? WHERE id = ?");
         return $stmt->execute([$status, $id]);
+    }
+
+    public function updateStatusWithStockSync(int $id, string $newStatus): array
+    {
+        $this->db->beginTransaction();
+
+        try {
+            $lockStmt = $this->db->prepare("SELECT id, status FROM orders WHERE id = ? FOR UPDATE");
+            $lockStmt->execute([$id]);
+            $order = $lockStmt->fetch();
+
+            if (!$order) {
+                $this->db->rollBack();
+                return ['ok' => false, 'error' => 'Замовлення не знайдено.'];
+            }
+
+            $oldStatus = (string)$order['status'];
+            if ($oldStatus === $newStatus) {
+                $this->db->commit();
+                return ['ok' => true, 'stock_changed' => false];
+            }
+
+            $itemsStmt = $this->db->prepare("SELECT product_id, qty FROM order_items WHERE order_id = ?");
+            $itemsStmt->execute([$id]);
+            $items = $itemsStmt->fetchAll();
+
+            $productModel = new Product();
+            $stockChanged = false;
+
+            if ($oldStatus !== 'cancelled' && $newStatus === 'cancelled') {
+                foreach ($items as $item) {
+                    $productModel->incrementStock((int)$item['product_id'], (int)$item['qty']);
+                }
+                $stockChanged = !empty($items);
+            } elseif ($oldStatus === 'cancelled' && $newStatus !== 'cancelled') {
+                foreach ($items as $item) {
+                    $ok = $productModel->decrementStock((int)$item['product_id'], (int)$item['qty']);
+                    if (!$ok) {
+                        $this->db->rollBack();
+                        return [
+                            'ok' => false,
+                            'error' => 'Недостатньо товарів на складі для відновлення скасованого замовлення.',
+                        ];
+                    }
+                }
+                $stockChanged = !empty($items);
+            }
+
+            $upd = $this->db->prepare("UPDATE orders SET status = ? WHERE id = ?");
+            $upd->execute([$newStatus, $id]);
+
+            $this->db->commit();
+            return ['ok' => true, 'stock_changed' => $stockChanged];
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            return ['ok' => false, 'error' => 'Не вдалося оновити статус замовлення.'];
+        }
     }
 
 }

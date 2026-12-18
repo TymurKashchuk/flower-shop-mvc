@@ -261,4 +261,19 @@ class Product extends Model
 
         return $stmt->rowCount() > 0;
     }
+
+    public function incrementStock(int $id, int $quantity): bool
+    {
+        if ($quantity <= 0) {
+            return false;
+        }
+
+        $stmt = $this->db->prepare("
+            UPDATE {$this->table}
+            SET stock = stock + ?
+            WHERE id = ?
+        ");
+
+        return $stmt->execute([$quantity, $id]);
+    }
 }
