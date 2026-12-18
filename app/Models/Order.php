@@ -45,6 +45,30 @@ class Order extends Model
         return $order ?: null;
     }
 
+    public function getByUser(int $userId): array
+    {
+        $stmt = $this->db->prepare("
+            SELECT *
+            FROM orders
+            WHERE user_id = ?
+            ORDER BY created_at DESC, id DESC
+        ");
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
+    public function findByUser(int $id, int $userId): ?array
+    {
+        $stmt = $this->db->prepare("
+            SELECT *
+            FROM orders
+            WHERE id = ? AND user_id = ?
+            LIMIT 1
+        ");
+        $stmt->execute([$id, $userId]);
+        return $stmt->fetch() ?: null;
+    }
+
     public function deleteWithItems(int $id): bool
     {
         $this->db->beginTransaction();
