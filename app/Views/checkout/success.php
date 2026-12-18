@@ -16,7 +16,7 @@
     <div class="checkout-success__actions">
         <a href="<?= BASE_URL ?>/catalog" class="btn btn-primary">Продовжити покупки</a>
         <?php if (!empty($_SESSION['user'])): ?>
-            <a href="<?= BASE_URL ?>/profile" class="btn btn-ghost">Мій профіль</a>
+            <a href="<?= BASE_URL ?>/profile#orders" class="btn btn-ghost">Мої замовлення</a>
         <?php endif; ?>
     </div>
 </div>
