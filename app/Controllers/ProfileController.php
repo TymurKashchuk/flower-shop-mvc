@@ -4,25 +4,37 @@ namespace app\Controllers;
 
 use core\Controller;
 use core\Request;
+use app\Models\Order;
+use app\Models\OrderItem;
 use app\Models\User;
 
 class ProfileController extends Controller
 {
     private User $user;
+    private Order $order;
+    private OrderItem $orderItem;
 
     public function __construct(Request $request)
     {
         parent::__construct($request);
         $this->user = new User();
+        $this->order = new Order();
+        $this->orderItem = new OrderItem();
     }
 
     public function index(): void
     {
-        $user = $this->user->find($_SESSION['user']['id']);
+        $userId = (int)$_SESSION['user']['id'];
+        $user = $this->user->find($userId);
+        $orders = $this->order->getByUser($userId);
+        $orderIds = array_column($orders, 'id');
+        $itemsByOrder = $this->orderItem->getByOrderIds($orderIds);
 
         $this->view('profile.index', [
             'title' => 'Мій профіль',
             'user' => $user,
+            'orders' => $orders,
+            'itemsByOrder' => $itemsByOrder,
             'errors' => $this->getErrors(),
             'old' => $this->getOld(),
         ]);
