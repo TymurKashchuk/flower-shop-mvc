@@ -87,6 +87,7 @@ class OrderController extends Controller
         }
 
         $this->order->deleteWithItems($orderId);
+        \core\Buffer::clearCache();
 
         $_SESSION['success'] = 'Замовлення видалено!';
         $this->redirect(BASE_URL . '/admin/orders');
