@@ -84,4 +84,36 @@ class ProfileController extends Controller
         $_SESSION['success'] = 'Профіль оновлено!';
         $this->redirect(BASE_URL . '/profile');
     }
+
+    public function cancelOrder(string $id): void
+    {
+        $orderId = (int)$id;
+        $userId = (int)$_SESSION['user']['id'];
+        $order = $this->order->findByUser($orderId, $userId);
+
+        if (!$order) {
+            $_SESSION['error'] = 'Замовлення не знайдено.';
+            $this->redirect(BASE_URL . '/profile#orders');
+            return;
+        }
+
+        if ($order['status'] !== 'new') {
+            $_SESSION['error'] = 'Скасувати можна лише нове замовлення до початку обробки.';
+            $this->redirect(BASE_URL . '/profile#orders');
+            return;
+        }
+
+        $result = $this->order->updateStatusWithStockSync($orderId, 'cancelled');
+
+        if (!$result['ok']) {
+            $_SESSION['error'] = $result['error'] ?? 'Не вдалося скасувати замовлення.';
+        } else {
+            if (!empty($result['stock_changed'])) {
+                \core\Buffer::clearCache();
+            }
+            $_SESSION['success'] = 'Замовлення #' . $orderId . ' скасовано.';
+        }
+
+        $this->redirect(BASE_URL . '/profile#orders');
+    }
 }

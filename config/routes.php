@@ -38,6 +38,7 @@ $router->post('/logout', [AuthController::class, 'logout'], ['csrf']);
 
 $router->get('/profile', [\app\Controllers\ProfileController::class, 'index'], ['auth']);
 $router->post('/profile/update', [\app\Controllers\ProfileController::class, 'update'], ['auth', 'csrf']);
+$router->post('/profile/orders/{id}/cancel', [\app\Controllers\ProfileController::class, 'cancelOrder'], ['auth', 'csrf']);
 
 //Публічні
 $router->get('/news', [NewsController::class, 'index']);
