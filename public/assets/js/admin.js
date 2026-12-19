@@ -183,6 +183,28 @@ document.addEventListener('DOMContentLoaded', () => {
         input.addEventListener('change', updatePreview);
     });
 
+    document.querySelectorAll('[data-image-file-preview]').forEach(fileInput => {
+        const previewBoxId = fileInput.getAttribute('data-image-file-preview');
+        const box = document.getElementById(previewBoxId);
+        if (!box) return;
+
+        const img = box.querySelector('img');
+        const placeholder = box.querySelector('.admin-image-preview-placeholder');
+
+        fileInput.addEventListener('change', () => {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file || !file.type.startsWith('image/')) return;
+
+            const objectUrl = URL.createObjectURL(file);
+            if (img) {
+                img.src = objectUrl;
+                img.style.display = 'block';
+                img.onload = () => URL.revokeObjectURL(objectUrl);
+            }
+            if (placeholder) placeholder.style.display = 'none';
+        });
+    });
+
     // -------------------------------------------------------------------------
     // 6. Review Reply Modal with Blurred Backdrop
     // -------------------------------------------------------------------------
