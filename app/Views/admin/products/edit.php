@@ -34,7 +34,7 @@ $currentImage = $old['image'] ?? $item['image'] ?? '';
     </div>
 </div>
 
-<form method="POST" action="<?= BASE_URL ?>/admin/products/<?= (int)$item['id'] ?>/update" class="admin-form-grid">
+<form method="POST" action="<?= BASE_URL ?>/admin/products/<?= (int)$item['id'] ?>/update" enctype="multipart/form-data" class="admin-form-grid">
     <?= \core\Middleware::csrfField() ?>
     
     <!-- Left Column: Primary info -->
@@ -137,15 +137,30 @@ $currentImage = $old['image'] ?? $item['image'] ?? '';
             </div>
             <div class="admin-card__body">
                 <div class="admin-form-group">
-                    <label class="admin-form-label" for="productImage">Посилання на зображення</label>
+                    <label class="admin-form-label" for="productImageFile">Завантажити нове фото</label>
+                    <input type="file"
+                           id="productImageFile"
+                           name="image_file"
+                           class="admin-input"
+                           accept="image/jpeg,image/png,image/webp,image/gif"
+                           data-image-file-preview="productImageEditPreview">
+                    <span class="admin-form-hint">JPG, PNG, WebP або GIF, до 5 МБ</span>
+                </div>
+
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="productImage">Або посилання на зображення</label>
                     <input type="text"
                            id="productImage"
                            name="image"
-                           class="admin-input"
+                           class="admin-input <?= !empty($errors['image']) ? 'admin-input--error' : '' ?>"
                            value="<?= htmlspecialchars($currentImage) ?>"
                            placeholder="https://..."
                            data-image-preview-input="productImageEditPreview">
-                    <span class="admin-form-hint">Вкажіть пряме URL-посилання на фото букета</span>
+                    <?php if (!empty($errors['image'])): ?>
+                        <span style="color:var(--admin-danger);font-size:0.75rem"><?= htmlspecialchars($errors['image']) ?></span>
+                    <?php else: ?>
+                        <span class="admin-form-hint">Якщо завантажено файл, він замінить поточне зображення</span>
+                    <?php endif; ?>
                 </div>
 
                 <div class="admin-image-preview-box" id="productImageEditPreview">

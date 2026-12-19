@@ -38,7 +38,7 @@ $currentImage = $old['image'] ?? ($item['image'] ?? '');
     </div>
 </div>
 
-<form action="<?= $action ?>" method="POST" class="admin-form-grid">
+<form action="<?= $action ?>" method="POST" enctype="multipart/form-data" class="admin-form-grid">
     <?= \core\Middleware::csrfField() ?>
     <!-- Left Column: Content -->
     <div class="admin-card">
@@ -101,15 +101,30 @@ $currentImage = $old['image'] ?? ($item['image'] ?? '');
             </div>
             <div class="admin-card__body">
                 <div class="admin-form-group">
-                    <label class="admin-form-label" for="newsImage">Посилання на зображення</label>
+                    <label class="admin-form-label" for="newsImageFile">Завантажити обкладинку з пристрою</label>
+                    <input type="file"
+                           id="newsImageFile"
+                           name="image_file"
+                           class="admin-input"
+                           accept="image/jpeg,image/png,image/webp,image/gif"
+                           data-image-file-preview="newsImagePreview">
+                    <span class="admin-form-hint">JPG, PNG, WebP або GIF, до 5 МБ</span>
+                </div>
+
+                <div class="admin-form-group">
+                    <label class="admin-form-label" for="newsImage">Або посилання на зображення</label>
                     <input type="text"
                            id="newsImage"
                            name="image"
-                           class="admin-input"
+                           class="admin-input <?= !empty($errors['image']) ? 'admin-input--error' : '' ?>"
                            placeholder="https://..."
                            value="<?= htmlspecialchars($currentImage) ?>"
                            data-image-preview-input="newsImagePreview">
-                    <span class="admin-form-hint">URL прямого посилання на банер новини</span>
+                    <?php if (!empty($errors['image'])): ?>
+                        <span style="color:var(--admin-danger);font-size:0.75rem"><?= htmlspecialchars($errors['image']) ?></span>
+                    <?php else: ?>
+                        <span class="admin-form-hint">Якщо завантажено файл, він матиме пріоритет над URL</span>
+                    <?php endif; ?>
                 </div>
 
                 <div class="admin-image-preview-box" id="newsImagePreview">
