@@ -3,6 +3,7 @@
 namespace app\Controllers;
 
 use core\Controller;
+use core\ImageUploader;
 use core\Request;
 use core\Slug;
 use app\Models\Product;
@@ -43,6 +44,13 @@ class ProductController extends Controller
         $data = $this->collectFormData();
         $errors = $this->validate($data);
 
+        $upload = ImageUploader::upload($this->request->file('image_file'), 'products');
+        if (!$upload['ok']) {
+            $errors['image'] = $upload['error'];
+        } elseif (!empty($upload['url'])) {
+            $data['image'] = $upload['url'];
+        }
+
         if ($errors) {
             $this->back($errors, $data);
             return;
@@ -80,6 +88,13 @@ class ProductController extends Controller
     {
         $data = $this->collectFormData();
         $errors = $this->validate($data);
+
+        $upload = ImageUploader::upload($this->request->file('image_file'), 'products');
+        if (!$upload['ok']) {
+            $errors['image'] = $upload['error'];
+        } elseif (!empty($upload['url'])) {
+            $data['image'] = $upload['url'];
+        }
 
         if ($errors) {
             $this->back($errors, $data);
@@ -127,6 +142,9 @@ class ProductController extends Controller
         if (empty($data['name'])) $errors['name'] = "Назва обов'язкова";
         if ($data['price'] <= 0) $errors['price'] = 'Ціна має бути більше 0';
         if (empty($data['category_id'])) $errors['category_id'] = 'Оберіть категорію';
+        if (!ImageUploader::isValidUrl($data['image'])) {
+            $errors['image'] = 'Вкажіть коректний URL зображення (http/https)';
+        }
         return $errors;
     }
 }
