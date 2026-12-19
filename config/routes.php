@@ -7,6 +7,7 @@ use app\Controllers\AuthController;
 use app\Controllers\CartController;
 use app\Controllers\HomeController;
 use app\Controllers\CatalogController;
+use app\Controllers\CategoryController;
 use app\Controllers\NewsController;
 use app\Controllers\ReviewController;
 use app\Controllers\UserController;
@@ -72,6 +73,13 @@ $router->post('/admin/products/store', [ProductController::class, 'store'], ['ad
 $router->get('/admin/products/{id}/edit', [ProductController::class, 'edit'], ['admin']);
 $router->post('/admin/products/{id}/update', [ProductController::class, 'update'], ['admin', 'csrf']);
 $router->post('/admin/products/{id}/delete', [ProductController::class, 'delete'], ['admin', 'csrf']);
+
+$router->get('/admin/categories', [CategoryController::class, 'index'], ['admin']);
+$router->get('/admin/categories/create', [CategoryController::class, 'create'], ['admin']);
+$router->post('/admin/categories/store', [CategoryController::class, 'store'], ['admin', 'csrf']);
+$router->get('/admin/categories/{id}/edit', [CategoryController::class, 'edit'], ['admin']);
+$router->post('/admin/categories/{id}/update', [CategoryController::class, 'update'], ['admin', 'csrf']);
+$router->post('/admin/categories/{id}/delete', [CategoryController::class, 'delete'], ['admin', 'csrf']);
 
 $router->get('/checkout', [CheckoutController::class, 'index'], ['auth']);
 $router->post('/checkout/store', [CheckoutController::class, 'store'], ['auth', 'csrf']);
