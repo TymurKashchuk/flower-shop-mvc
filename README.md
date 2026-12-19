@@ -53,7 +53,7 @@ return [
 
 ### 4. Налаштувати BASE_URL
 
-У файлі `public/index.php` змінити:
+У файлі `config/config.php` змінити:
 
 ```php
 define('BASE_URL', 'http://localhost'); // або ваш домен
@@ -105,8 +105,8 @@ chmod -R 775 public/assets/img/uploads/
 | **Оформлення** | Форма доставки (кур'єр / самовивіз), підтвердження замовлення |
 | **Новини** | Список статей з фільтром по місяцях, пагінація |
 | **Відгуки** | Відгуки на товари з рейтингом, відповідь адміна |
-| **Авторизація** | Реєстрація, вхід, профіль, зміна пароля |
-| **Адмін-панель** | CRUD для товарів, новин, відгуків, замовлень, користувачів |
+| **Авторизація** | Реєстрація, вхід, профіль, історія замовлень і скасування нових замовлень |
+| **Адмін-панель** | CRUD для товарів, категорій, новин, відгуків, замовлень, користувачів + завантаження фото |
 
 ---
 
@@ -133,8 +133,9 @@ chmod -R 775 public/assets/img/uploads/
 |-------|-----|------|
 | GET/POST | `/login` | Форма входу |
 | GET/POST | `/register` | Форма реєстрації |
-| GET | `/logout` | Вихід |
-| GET/POST | `/profile` | Профіль користувача |
+| POST | `/logout` | Вихід (CSRF) |
+| GET/POST | `/profile` | Профіль користувача та історія замовлень |
+| POST | `/profile/orders/{id}/cancel` | Скасування власного нового замовлення |
 
 ### Кошик (AJAX)
 
@@ -151,8 +152,9 @@ chmod -R 775 public/assets/img/uploads/
 | Метод | URL | Опис |
 |-------|-----|------|
 | GET | `/admin` | Дашборд |
-| GET/POST | `/admin/products` | Управління товарами |
-| GET/POST | `/admin/news` | Управління новинами |
+| GET/POST | `/admin/products` | Управління товарами (з upload зображень) |
+| GET/POST | `/admin/categories` | Управління категоріями |
+| GET/POST | `/admin/news` | Управління новинами (з upload обкладинок) |
 | GET/POST | `/admin/reviews` | Управління відгуками |
 | GET/POST | `/admin/orders` | Управління замовленнями |
 | GET/POST | `/admin/users` | Управління користувачами |
@@ -178,10 +180,12 @@ flower-shop-mvc/
 │   ├── Controller.php      # Базовий контролер
 │   ├── Model.php           # Базова модель
 │   ├── Database.php        # Singleton PDO
-│   ├── Buffer.php          # Буферизація кешу
-│   ├── Middleware.php      # Захист маршрутів
+│   ├── Buffer.php          # JSON-буферизація кешу
+│   ├── ImageUploader.php   # Валідація та завантаження зображень
+│   ├── Middleware.php      # Захист маршрутів (auth, admin, csrf)
 │   ├── Request.php         # Обгортка над запитом
-│   └── Response.php        # HTTP відповіді
+│   ├── Response.php        # HTTP відповіді
+│   └── Slug.php            # Транслітерація та унікальні slug
 ├── public/
 │   ├── index.php           # Єдина точка входу
 │   ├── .htaccess           # Перенаправлення на index.php
@@ -229,4 +233,4 @@ Middleware::csrf();  // захист форм від підробки
 - PHP **8.0+**
 - MySQL **5.7+** або MariaDB **10.4+**
 - Apache з увімкненим `mod_rewrite`
-- Розширення PHP: `pdo`, `pdo_mysql`, `mbstring`, `json`
+- Розширення PHP: `pdo`, `pdo_mysql`, `mbstring`, `json`, `fileinfo`
