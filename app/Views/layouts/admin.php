@@ -7,6 +7,7 @@ $isDashboard = ($currentUri === $adminPrefix || $currentUri === '/admin');
 $isNews = str_contains($currentUri, '/admin/news');
 $isReviews = str_contains($currentUri, '/admin/reviews');
 $isProducts = str_contains($currentUri, '/admin/products');
+$isCategories = str_contains($currentUri, '/admin/categories');
 $isOrders = str_contains($currentUri, '/admin/orders');
 $isUsers = str_contains($currentUri, '/admin/users');
 
@@ -94,6 +95,15 @@ try {
                     <path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                 </svg>
                 <span>Товари</span>
+            </a>
+
+            <a href="<?= BASE_URL ?>/admin/categories"
+               class="admin-nav__item <?= $isCategories ? 'admin-nav__item--active' : '' ?>">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M3 5a2 2 0 012-2h4l2 2h4a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V5z"
+                          stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                </svg>
+                <span>Категорії</span>
             </a>
 
             <span class="admin-nav__label">Контент і клієнти</span>

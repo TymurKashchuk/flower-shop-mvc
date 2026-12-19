@@ -3,6 +3,7 @@
 namespace app\Controllers;
 
 use core\Controller;
+use core\ImageUploader;
 use core\Request;
 use core\Response;
 use core\Slug;
@@ -79,6 +80,13 @@ class NewsController extends Controller
         $data = $this->getFormData();
         $errors = $this->validate($data);
 
+        $upload = ImageUploader::upload($this->request->file('image_file'), 'news');
+        if (!$upload['ok']) {
+            $errors['image'] = $upload['error'];
+        } elseif (!empty($upload['url'])) {
+            $data['image'] = $upload['url'];
+        }
+
         if ($errors) {
             $this->back($errors, $data);
             return;
@@ -117,6 +125,13 @@ class NewsController extends Controller
     {
         $data = $this->getFormData();
         $errors = $this->validate($data);
+
+        $upload = ImageUploader::upload($this->request->file('image_file'), 'news');
+        if (!$upload['ok']) {
+            $errors['image'] = $upload['error'];
+        } elseif (!empty($upload['url'])) {
+            $data['image'] = $upload['url'];
+        }
 
         if ($errors) {
             $this->back($errors, $data);
@@ -164,6 +179,9 @@ class NewsController extends Controller
         }
         if (mb_strlen($data['content']) < 10) {
             $errors['content'] = 'Текст занадто короткий';
+        }
+        if (!ImageUploader::isValidUrl($data['image'])) {
+            $errors['image'] = 'Вкажіть коректний URL зображення (http/https)';
         }
         return $errors;
     }
